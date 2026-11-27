@@ -115,6 +115,10 @@
                 entity.Property(x => x.TienAnApDung).HasPrecision(18, 2);
                 entity.Property(x => x.LyDo).HasMaxLength(300);
                 entity.Property(x => x.NguoiCapNhat).HasMaxLength(150);
+                entity.Property(x => x.NguoiBaoCaoHoTen).HasMaxLength(100);
+                entity.Property(x => x.NguoiBaoCaoCapBac).HasMaxLength(50);
+                entity.Property(x => x.NguoiBaoCaoChucVu).HasMaxLength(100);
+                entity.Property(x => x.NguoiBaoCaoDonVi).HasMaxLength(150);
                 entity.HasIndex(x => new { x.KyChamComId, x.QuanNhanId, x.Ngay, x.Buoi })
                     .IsUnique();
                 entity.HasIndex(x => new { x.Ngay, x.Buoi });
@@ -156,7 +160,7 @@
                 entity.Property(x => x.TenDonViSnapshot).HasMaxLength(150).IsRequired();
                 entity.Property(x => x.NguoiTaoId).HasMaxLength(450).IsRequired();
                 entity.Property(x => x.GhiChu).HasMaxLength(300);
-                entity.HasIndex(x => new { x.DonViId, x.Ngay, x.LoaiBaoCao });
+                entity.HasIndex(x => new { x.DonViId, x.Ngay, x.LoaiBaoCao }).IsUnique();
 
                 entity.HasOne(x => x.DonVi)
                     .WithMany(x => x.BaoCaoQuanSos)

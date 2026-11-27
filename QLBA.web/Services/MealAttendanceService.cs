@@ -4,6 +4,12 @@ using QLBA.web.Models;
 
 namespace QLBA.web.Services;
 
+public sealed record ReporterSnapshot(
+    string HoTen,
+    string CapBac,
+    string ChucVu,
+    string DonVi);
+
 public sealed record QuickMarkMealRequest(
     int KyChamComId,
     int QuanNhanId,
@@ -14,7 +20,7 @@ public sealed record QuickMarkMealRequest(
     bool Dinner,
     bool CoAn,
     string? Reason,
-    string UpdatedBy);
+    ReporterSnapshot Reporter);
 
 public sealed class MealAttendanceService
 {
@@ -134,10 +140,7 @@ public sealed class MealAttendanceService
             throw new ArgumentException("Cắt cơm phải có lý do.");
         }
 
-        if (string.IsNullOrWhiteSpace(request.UpdatedBy))
-        {
-            throw new ArgumentException("Phải xác định người cập nhật.");
-        }
+        ValidateReporter(request.Reporter);
 
         var month = await _context.KyChamComs
             .SingleOrDefaultAsync(x => x.Id == request.KyChamComId, cancellationToken)
@@ -207,7 +210,11 @@ public sealed class MealAttendanceService
         {
             row.CoAn = request.CoAn;
             row.LyDo = request.CoAn ? null : request.Reason!.Trim();
-            row.NguoiCapNhat = request.UpdatedBy.Trim();
+            row.NguoiCapNhat = request.Reporter.HoTen.Trim();
+            row.NguoiBaoCaoHoTen = request.Reporter.HoTen.Trim();
+            row.NguoiBaoCaoCapBac = request.Reporter.CapBac.Trim();
+            row.NguoiBaoCaoChucVu = request.Reporter.ChucVu.Trim();
+            row.NguoiBaoCaoDonVi = request.Reporter.DonVi.Trim();
             row.CapNhatLuc = updatedAt;
         }
 
@@ -225,6 +232,18 @@ public sealed class MealAttendanceService
         if (month is < 1 or > 12)
         {
             throw new ArgumentOutOfRangeException(nameof(month));
+        }
+    }
+
+    private static void ValidateReporter(ReporterSnapshot reporter)
+    {
+        if (string.IsNullOrWhiteSpace(reporter.HoTen)
+            || string.IsNullOrWhiteSpace(reporter.CapBac)
+            || string.IsNullOrWhiteSpace(reporter.ChucVu)
+            || string.IsNullOrWhiteSpace(reporter.DonVi))
+        {
+            throw new ArgumentException(
+                "Phải nhập đủ họ tên, cấp bậc, chức vụ và đơn vị của người báo cáo.");
         }
     }
 

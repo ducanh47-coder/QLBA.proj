@@ -320,7 +320,8 @@ namespace QLBA.web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DonViId", "Ngay", "LoaiBaoCao");
+                    b.HasIndex("DonViId", "Ngay", "LoaiBaoCao")
+                        .IsUnique();
 
                     b.ToTable("BaoCaoQuanSo", (string)null);
                 });
@@ -351,6 +352,22 @@ namespace QLBA.web.Data.Migrations
 
                     b.Property<DateOnly>("Ngay")
                         .HasColumnType("date");
+
+                    b.Property<string>("NguoiBaoCaoCapBac")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("NguoiBaoCaoChucVu")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NguoiBaoCaoDonVi")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NguoiBaoCaoHoTen")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("NguoiCapNhat")
                         .HasMaxLength(150)

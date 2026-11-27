@@ -21,6 +21,12 @@ Phần mềm quản lý bếp ăn phục vụ Trung tâm huấn luyện 125.
 - Dữ liệu nền gồm bốn đơn vị và bảy tài khoản kiểm thử.
 - Trang cấu hình nền tảng chỉ dành cho `QuanTri` và `QuanLyBep`.
 - Trang từ chối truy cập cho tài khoản không đủ quyền.
+- Danh mục quân nhân, đối tượng ăn và tiêu chuẩn tiền ăn.
+- Khởi tạo tháng chấm cơm, mặc định ăn đủ ba bữa.
+- Chấm nhanh theo khoảng ngày, cắt cơm có lý do và lưu thông tin người báo.
+- Thanh toán tiền ăn đầu tháng.
+- Tính hoàn tiền theo các đợt cắt cơm liên tiếp.
+- Báo cáo quân số theo khoảng ngày và báo cáo thu chi tạm tính.
 
 ## Chạy project
 
@@ -48,6 +54,12 @@ Cập nhật database nếu cần:
 
 ```powershell
 dotnet ef database update --project QLBA.web
+```
+
+Chạy kiểm thử nghiệp vụ:
+
+```powershell
+dotnet test QLBA.Tests/QLBA.Tests.csproj
 ```
 
 Chạy ứng dụng:
@@ -93,6 +105,10 @@ QLBA.web/
 │   └── System/
 └── wwwroot/
 ```
+
+Quy tắc nghiệp vụ chi tiết nằm tại
+`docs/duc-anh-business-rules.md`. Trạng thái bàn giao của phần Đức Anh nằm tại
+`docs/duc-anh-handoff.md`.
 
 ## Quy ước phân quyền
 

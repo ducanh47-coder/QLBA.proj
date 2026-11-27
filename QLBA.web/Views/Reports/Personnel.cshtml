@@ -1,0 +1,120 @@
+@model PersonnelReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo quân số";
+    var canSubmit = User.IsInRole(AppRoles.QuanTri)
+        || User.IsInRole(AppRoles.QuanLyBep)
+        || User.IsInRole(AppRoles.TrucBanDonVi);
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Báo cáo</span>
+        <h1>Quân số và thành phần ăn</h1>
+        <p>Tổng hợp theo ngày, tuần hoặc tháng bằng cách chọn khoảng ngày.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" asp-action="Finance">Báo cáo thu chi</a>
+        @if (canSubmit)
+        {
+            <a class="btn btn-primary" asp-action="SubmitPersonnel">Báo quân số</a>
+        }
+    </div>
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="report-filter">
+        <div>
+            <label class="form-label" for="fromDate">Từ ngày</label>
+            <input class="form-control" id="fromDate" name="fromDate" type="date"
+                   value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label" for="toDate">Đến ngày</label>
+            <input class="form-control" id="toDate" name="toDate" type="date"
+                   value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label" for="donViId">Đơn vị</label>
+            <select class="form-select" id="donViId" name="donViId">
+                <option value="">Tất cả đơn vị</option>
+                @foreach (var option in Model.UnitOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == Model.DonViId?.ToString())">
+                        @option.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Tổng hợp</button>
+    </form>
+</section>
+
+<section class="stats-grid report-stats">
+    <article class="stat-card">
+        <span>Tổng quân số theo báo cáo</span>
+        <strong>@Model.TotalPersonnel.ToString("N0")</strong>
+        <small>Tổng số lượt trong kỳ</small>
+    </article>
+    <article class="stat-card">
+        <span>Tổng suất sáng</span>
+        <strong>@Model.TotalBreakfast.ToString("N0")</strong>
+        <small>Trong khoảng ngày đã chọn</small>
+    </article>
+    <article class="stat-card">
+        <span>Tổng suất trưa</span>
+        <strong>@Model.TotalLunch.ToString("N0")</strong>
+        <small>Trong khoảng ngày đã chọn</small>
+    </article>
+    <article class="stat-card">
+        <span>Tổng suất chiều</span>
+        <strong>@Model.TotalDinner.ToString("N0")</strong>
+        <small>Trong khoảng ngày đã chọn</small>
+    </article>
+</section>
+
+<section class="content-card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-inline">
+            <strong>Chưa có báo cáo trong khoảng ngày này.</strong>
+            <span>Trực ban đơn vị cần gửi báo cáo quân số trước.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>Đơn vị</th>
+                        <th class="text-end">Tổng</th>
+                        <th class="text-end">HSQ</th>
+                        <th class="text-end">HV sĩ quan</th>
+                        <th class="text-end">Sĩ quan</th>
+                        <th class="text-end">QNCN</th>
+                        <th class="text-end">Sáng</th>
+                        <th class="text-end">Trưa</th>
+                        <th class="text-end">Chiều</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td data-label="Đơn vị"><strong>@row.TenDonVi</strong></td>
+                            <td class="text-end" data-label="Tổng"><strong>@row.TongQuanSo</strong></td>
+                            <td class="text-end" data-label="Hạ sĩ quan">@row.HaSiQuan</td>
+                            <td class="text-end" data-label="Học viên sĩ quan">@row.HocVienSiQuan</td>
+                            <td class="text-end" data-label="Sĩ quan">@row.SiQuan</td>
+                            <td class="text-end" data-label="Quân nhân chuyên nghiệp">@row.QuanNhanChuyenNghiep</td>
+                            <td class="text-end" data-label="Suất sáng">@row.SuatSang</td>
+                            <td class="text-end" data-label="Suất trưa">@row.SuatTrua</td>
+                            <td class="text-end" data-label="Suất chiều">@row.SuatChieu</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

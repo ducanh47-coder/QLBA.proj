@@ -1,0 +1,133 @@
+@model MealAttendanceIndexViewModel
+
+@{
+    ViewData["Title"] = "Chấm cơm";
+    var canSubmit = User.IsInRole(AppRoles.QuanTri)
+        || User.IsInRole(AppRoles.QuanLyBep)
+        || User.IsInRole(AppRoles.TrucBanDonVi);
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Chấm cơm theo tháng</span>
+        <h1>Chấm cơm tháng @Model.Month.ToString("00")/@Model.Year</h1>
+        <p>Theo dõi số người ăn và cắt cơm theo từng ngày, từng bữa và từng đơn vị.</p>
+    </div>
+    @if (Model.AttendanceMonth is not null && canSubmit)
+    {
+        <a class="btn btn-primary" asp-action="QuickMark"
+           asp-route-id="@Model.AttendanceMonth.Id">Báo cắt cơm</a>
+    }
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="inline-filter">
+        <div>
+            <label class="form-label" for="month">Tháng</label>
+            <select class="form-select" id="month" name="month">
+                @for (var value = 1; value <= 12; value++)
+                {
+                    <option value="@value" selected="@(value == Model.Month)">
+                        Tháng @value
+                    </option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="year">Năm</label>
+            <input class="form-control" id="year" name="year" type="number"
+                   value="@Model.Year" min="2000" max="2200" />
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Xem dữ liệu</button>
+    </form>
+</section>
+
+@if (Model.AttendanceMonth is null)
+{
+    <section class="content-card empty-state">
+        <span class="status-badge status-badge-muted">Chưa khởi tạo</span>
+        <h2>Tháng @Model.Month.ToString("00")/@Model.Year chưa có dữ liệu chấm cơm</h2>
+        <p>
+            Khi khởi tạo, toàn bộ quân nhân đang hoạt động sẽ được đánh dấu ăn đủ ba bữa.
+            Quản lý bếp hoặc quản trị viên có thể thực hiện bước này.
+        </p>
+
+        @if (Model.CanInitialize)
+        {
+            <form asp-action="Initialize" method="post">
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="month" value="@Model.Month" />
+                <button class="btn btn-primary" type="submit">Khởi tạo chấm cơm tháng</button>
+            </form>
+        }
+    </section>
+}
+else
+{
+    <section class="attendance-summary">
+        <article class="stat-card">
+            <span>Kỳ dữ liệu</span>
+            <strong class="stat-card-date">@Model.AttendanceMonth.TuNgay.ToString("dd/MM")</strong>
+            <small>đến @Model.AttendanceMonth.DenNgay.ToString("dd/MM/yyyy")</small>
+        </article>
+        <article class="stat-card">
+            <span>Đơn vị có dữ liệu</span>
+            <strong>@Model.Units.Count</strong>
+            <small>Tổng hợp theo phạm vi tài khoản</small>
+        </article>
+        <article class="stat-card">
+            <span>Trạng thái</span>
+            <strong class="stat-card-status">Đang mở</strong>
+            <small>Có thể cập nhật cắt cơm</small>
+        </article>
+    </section>
+
+    <section class="content-card">
+        <div class="content-card-header">
+            <div>
+                <span class="app-eyebrow">Tổng hợp</span>
+                <h2>Số suất ăn theo đơn vị</h2>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>Đơn vị</th>
+                        <th class="text-end">Quân số</th>
+                        <th class="text-end">Suất sáng</th>
+                        <th class="text-end">Suất trưa</th>
+                        <th class="text-end">Suất chiều</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var unit in Model.Units)
+                    {
+                        <tr>
+                            <td data-label="Đơn vị"><strong>@unit.TenDonVi</strong></td>
+                            <td class="text-end" data-label="Quân số">@unit.PersonCount</td>
+                            <td class="text-end" data-label="Suất sáng">@unit.BreakfastCount</td>
+                            <td class="text-end" data-label="Suất trưa">@unit.LunchCount</td>
+                            <td class="text-end" data-label="Suất chiều">@unit.DinnerCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="content-card compact-card">
+        <form method="get" asp-action="Day" class="inline-filter">
+            <input type="hidden" name="id" value="@Model.AttendanceMonth.Id" />
+            <div>
+                <label class="form-label" for="date">Xem chi tiết ngày</label>
+                <input class="form-control" id="date" name="date" type="date"
+                       value="@Model.AttendanceMonth.TuNgay.ToString("yyyy-MM-dd")"
+                       min="@Model.AttendanceMonth.TuNgay.ToString("yyyy-MM-dd")"
+                       max="@Model.AttendanceMonth.DenNgay.ToString("yyyy-MM-dd")" />
+            </div>
+            <button class="btn btn-outline-secondary" type="submit">Mở chi tiết ngày</button>
+        </form>
+    </section>
+}

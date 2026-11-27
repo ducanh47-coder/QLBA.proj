@@ -1,0 +1,74 @@
+@model IReadOnlyList<TieuChuanAn>
+
+@{
+    ViewData["Title"] = "Tiêu chuẩn ăn";
+    var canManage = User.IsInRole(AppRoles.QuanTri) || User.IsInRole(AppRoles.QuanLyBep);
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục</span>
+        <h1>Tiêu chuẩn ăn</h1>
+        <p>Mức tiền, mức đóng cơ bản, ngưỡng năng lượng và căn cứ áp dụng theo thời gian.</p>
+    </div>
+</section>
+
+<div class="standard-grid">
+    @foreach (var item in Model)
+    {
+        <article class="content-card standard-card">
+            <div class="content-card-header">
+                <div>
+                    <span class="app-eyebrow">@item.MaTieuChuan</span>
+                    <h2>@item.TenTieuChuan</h2>
+                </div>
+                <span class="status-badge @(item.IsActive ? string.Empty : "status-badge-danger")">
+                    @(item.IsActive ? "Đang áp dụng" : "Ngừng áp dụng")
+                </span>
+            </div>
+
+            <div class="standard-amounts">
+                <div>
+                    <span>Mức hưởng/ngày</span>
+                    <strong>@item.MucTienNgay.ToString("N0") VNĐ</strong>
+                </div>
+                <div>
+                    <span>Mức đóng cơ bản</span>
+                    <strong>@item.MucDongCoBanNgay.ToString("N0") VNĐ</strong>
+                </div>
+            </div>
+
+            <dl class="detail-list">
+                <div>
+                    <dt>Năng lượng</dt>
+                    <dd>
+                        @(item.CaloToiThieu > 0
+                            ? $"{item.CaloToiThieu:N0} - {(item.CaloToiDa ?? item.CaloToiThieu):N0} kcal"
+                            : "Chưa cấu hình ngưỡng")
+                    </dd>
+                </div>
+                <div>
+                    <dt>Hiệu lực</dt>
+                    <dd>
+                        @item.HieuLucTu.ToString("dd/MM/yyyy")
+                        @if (item.HieuLucDen.HasValue)
+                        {
+                            <span> - @item.HieuLucDen.Value.ToString("dd/MM/yyyy")</span>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>Căn cứ</dt>
+                    <dd>@(item.CanCuPhapLy ?? "Chưa cập nhật")</dd>
+                </div>
+            </dl>
+
+            @if (canManage)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">
+                    Cập nhật tiêu chuẩn
+                </a>
+            }
+        </article>
+    }
+</div>

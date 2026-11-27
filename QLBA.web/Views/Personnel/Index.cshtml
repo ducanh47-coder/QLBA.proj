@@ -1,0 +1,112 @@
+@model PersonnelIndexViewModel
+
+@{
+    ViewData["Title"] = "Quân nhân";
+
+    static string GetObjectName(LoaiDoiTuongAn value) => value switch
+    {
+        LoaiDoiTuongAn.HaSiQuan => "Hạ sĩ quan",
+        LoaiDoiTuongAn.HocVienSiQuan => "Học viên sĩ quan",
+        LoaiDoiTuongAn.SiQuan => "Sĩ quan",
+        LoaiDoiTuongAn.QuanNhanChuyenNghiep => "Quân nhân chuyên nghiệp",
+        _ => "Khác"
+    };
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục</span>
+        <h1>Quân nhân</h1>
+        <p>Quản lý thành phần ăn, tiêu chuẩn hưởng và đối tượng đóng tiền theo đơn vị.</p>
+    </div>
+    @if (Model.CanManage)
+    {
+        <a class="btn btn-primary" asp-action="Create">Thêm quân nhân</a>
+    }
+</section>
+
+<section class="content-card">
+    <form method="get" class="filter-bar">
+        <div class="filter-field">
+            <label class="form-label" for="search">Tìm kiếm</label>
+            <input class="form-control" id="search" name="search" value="@Model.Search"
+                   placeholder="Mã hoặc họ tên" />
+        </div>
+        <label class="form-check filter-check">
+            <input class="form-check-input" type="checkbox" name="includeInactive"
+                   value="true" checked="@Model.IncludeInactive" />
+            <span class="form-check-label">Hiện cả ngừng hoạt động</span>
+        </label>
+        <button class="btn btn-outline-secondary" type="submit">Lọc</button>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-inline">
+            <strong>Chưa có quân nhân phù hợp.</strong>
+            <span>Điều chỉnh bộ lọc hoặc thêm dữ liệu mới.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Họ tên</th>
+                        <th>Đơn vị</th>
+                        <th>Đối tượng</th>
+                        <th>Tiêu chuẩn</th>
+                        <th>Đóng tiền</th>
+                        <th>Trạng thái</th>
+                        @if (Model.CanManage)
+                        {
+                            <th></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td data-label="Mã"><code>@item.MaQuanNhan</code></td>
+                            <td data-label="Họ tên">
+                                <strong>@item.HoTen</strong>
+                                <small class="table-subtext">
+                                    @item.CapBac @if (!string.IsNullOrWhiteSpace(item.ChucVu))
+                                    {
+                                        <span>· @item.ChucVu</span>
+                                    }
+                                </small>
+                            </td>
+                            <td data-label="Đơn vị">@item.DonVi?.TenDonVi</td>
+                            <td data-label="Đối tượng">@GetObjectName(item.LoaiDoiTuong)</td>
+                            <td data-label="Tiêu chuẩn">
+                                <strong>@item.TieuChuanAn?.MucTienNgay.ToString("N0") VNĐ</strong>
+                                <small class="table-subtext">@item.TieuChuanAn?.TenTieuChuan</small>
+                            </td>
+                            <td data-label="Đóng tiền">
+                                <span class="status-badge @(item.DangDongTien ? string.Empty : "status-badge-muted")">
+                                    @(item.DangDongTien ? "Có" : "Ngân sách")
+                                </span>
+                            </td>
+                            <td data-label="Trạng thái">
+                                <span class="status-badge @(item.IsActive ? string.Empty : "status-badge-danger")">
+                                    @(item.IsActive ? "Hoạt động" : "Ngừng")
+                                </span>
+                            </td>
+                            @if (Model.CanManage)
+                            {
+                                <td class="text-end" data-label="Thao tác">
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

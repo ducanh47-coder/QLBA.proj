@@ -1,0 +1,82 @@
+@model DayAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết chấm cơm ngày";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Ngày @Model.Date.ToString("dd/MM/yyyy")</span>
+        <h1>Chi tiết chấm cơm</h1>
+        <p>Trạng thái từng bữa và lý do cắt cơm của từng quân nhân.</p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       asp-action="Index"
+       asp-route-year="@Model.Month.Nam"
+       asp-route-month="@Model.Month.Thang">Quay lại</a>
+</section>
+
+<section class="content-card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-inline">
+            <strong>Không có dữ liệu trong ngày.</strong>
+            <span>Kiểm tra lại phạm vi đơn vị hoặc kỳ chấm cơm.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>Quân nhân</th>
+                        <th>Đơn vị</th>
+                        <th>Sáng</th>
+                        <th>Trưa</th>
+                        <th>Chiều</th>
+                        <th>Lý do / người báo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td data-label="Quân nhân">
+                                <strong>@row.HoTen</strong>
+                                <small class="table-subtext">@row.MaQuanNhan</small>
+                            </td>
+                            <td data-label="Đơn vị">@row.TenDonVi</td>
+                            <td data-label="Sáng">
+                                <span class="meal-status @(row.Breakfast ? "meal-on" : "meal-off")">
+                                    @(row.Breakfast ? "Ăn" : "Cắt")
+                                </span>
+                            </td>
+                            <td data-label="Trưa">
+                                <span class="meal-status @(row.Lunch ? "meal-on" : "meal-off")">
+                                    @(row.Lunch ? "Ăn" : "Cắt")
+                                </span>
+                            </td>
+                            <td data-label="Chiều">
+                                <span class="meal-status @(row.Dinner ? "meal-on" : "meal-off")">
+                                    @(row.Dinner ? "Ăn" : "Cắt")
+                                </span>
+                            </td>
+                            <td data-label="Lý do / người báo">
+                                @if (!string.IsNullOrWhiteSpace(row.Reason))
+                                {
+                                    <strong>@row.Reason</strong>
+                                    <small class="table-subtext">@row.Reporter</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

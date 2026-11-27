@@ -26,11 +26,23 @@
 
     <div class="app-nav-group">
         <span class="app-nav-title">Nghiệp vụ</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Chấm cơm</span>
+        <a class="app-nav-link @ActiveClass("MealAttendance")"
+           asp-controller="MealAttendance" asp-action="Index">
+            Chấm cơm
+        </a>
         <span class="app-nav-link disabled" aria-disabled="true">Thực đơn tuần</span>
         <span class="app-nav-link disabled" aria-disabled="true">Kho lương thực</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Thanh toán không ăn</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Báo cáo</span>
+        @if (User.IsInRole(AppRoles.QuanTri) || User.IsInRole(AppRoles.QuanLyBep))
+        {
+            <a class="app-nav-link @ActiveClass("Payment")"
+               asp-controller="Payment" asp-action="Index">
+                Thanh toán không ăn
+            </a>
+        }
+        <a class="app-nav-link @ActiveClass("Reports")"
+           asp-controller="Reports" asp-action="Personnel">
+            Báo cáo
+        </a>
     </div>
 
     @if (User.IsInRole(AppRoles.QuanTri) || User.IsInRole(AppRoles.QuanLyBep))
@@ -41,8 +53,14 @@
                asp-controller="System" asp-action="Index">
                 Cấu hình nền tảng
             </a>
-            <span class="app-nav-link disabled" aria-disabled="true">Đơn vị và quân nhân</span>
-            <span class="app-nav-link disabled" aria-disabled="true">Tiêu chuẩn ăn</span>
+            <a class="app-nav-link @ActiveClass("Personnel")"
+               asp-controller="Personnel" asp-action="Index">
+                Quân nhân
+            </a>
+            <a class="app-nav-link @ActiveClass("MealStandard")"
+               asp-controller="MealStandard" asp-action="Index">
+                Tiêu chuẩn ăn
+            </a>
             <span class="app-nav-link disabled" aria-disabled="true">Món ăn và nguyên liệu</span>
         </div>
     }
@@ -57,6 +75,6 @@
 </nav>
 
 <div class="app-sidebar-note">
-    <strong>Giai đoạn nền tảng</strong>
-    <span>Các module nghiệp vụ sẽ xuất hiện khi controller tương ứng được bổ sung.</span>
+    <strong>Nền tảng nghiệp vụ</strong>
+    <span>Module thực đơn và kho sẽ xuất hiện khi hai thành viên còn lại bàn giao.</span>
 </div>

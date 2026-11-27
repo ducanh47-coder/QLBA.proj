@@ -34,11 +34,11 @@
 - Modify: `QLBA.web/Data/DbInitializer.cs`
 - Test: build and migration smoke test
 
-- [ ] Viết model và quan hệ EF Core.
-- [ ] Seed tiêu chuẩn học viên 101.000 VNĐ, mức đóng cơ bản 72.000 VNĐ và quân nhân mẫu.
-- [ ] Tạo migration `DucAnhCoreBusiness`.
-- [ ] Chạy `dotnet ef database update`.
-- [ ] Chạy `dotnet build QLBA.slnx` và xác nhận 0 lỗi.
+- [x] Viết model và quan hệ EF Core.
+- [x] Seed tiêu chuẩn học viên 101.000 VNĐ, mức đóng cơ bản 72.000 VNĐ và quân nhân mẫu.
+- [x] Tạo migration `DucAnhCoreBusiness`.
+- [x] Chạy `dotnet ef database update`.
+- [x] Chạy `dotnet build QLBA.slnx` và xác nhận 0 lỗi.
 
 ### Task 2: Quy tắc hoàn tiền có kiểm thử
 

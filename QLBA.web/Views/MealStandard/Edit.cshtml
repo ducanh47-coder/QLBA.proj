@@ -1,0 +1,80 @@
+@model MealStandardEditViewModel
+
+@{
+    ViewData["Title"] = "Cập nhật tiêu chuẩn ăn";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">@Model.MaTieuChuan</span>
+        <h1>Cập nhật tiêu chuẩn ăn</h1>
+        <p>Thay đổi chỉ áp dụng cho dữ liệu chấm cơm được tạo sau thời điểm cập nhật.</p>
+    </div>
+</section>
+
+<form asp-action="Edit" method="post" class="content-card form-card">
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="MaTieuChuan" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-grid">
+        <div class="form-span-2">
+            <label asp-for="TenTieuChuan" class="form-label"></label>
+            <input asp-for="TenTieuChuan" class="form-control" />
+            <span asp-validation-for="TenTieuChuan" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="MucTienNgay" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="MucTienNgay" class="form-control" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="MucTienNgay" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="MucDongCoBanNgay" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="MucDongCoBanNgay" class="form-control" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="MucDongCoBanNgay" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="CaloToiThieu" class="form-label"></label>
+            <input asp-for="CaloToiThieu" class="form-control" />
+            <span asp-validation-for="CaloToiThieu" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="CaloToiDa" class="form-label"></label>
+            <input asp-for="CaloToiDa" class="form-control" />
+            <span asp-validation-for="CaloToiDa" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="HieuLucTu" class="form-label"></label>
+            <input asp-for="HieuLucTu" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="HieuLucDen" class="form-label"></label>
+            <input asp-for="HieuLucDen" class="form-control" />
+            <span asp-validation-for="HieuLucDen" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label asp-for="CanCuPhapLy" class="form-label"></label>
+        <textarea asp-for="CanCuPhapLy" class="form-control" rows="3"></textarea>
+    </div>
+    <label class="form-check mt-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <span class="form-check-label">@Html.DisplayNameFor(x => x.IsActive)</span>
+    </label>
+
+    <div class="form-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+        <button class="btn btn-primary" type="submit">Lưu tiêu chuẩn</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -140,7 +140,11 @@ public class PaymentServiceTests
                 Dinner: true,
                 CoAn: false,
                 Reason: "Cắt cơm thử nghiệm",
-                UpdatedBy: "Quản lý bếp"),
+                Reporter: new ReporterSnapshot(
+                    "Quản lý bếp",
+                    "Đại úy",
+                    "Quản lý bếp",
+                    "Trung tâm")),
             scopedDonViId: null);
     }
 

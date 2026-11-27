@@ -6,58 +6,63 @@
 
 <section class="page-heading">
     <div>
-        <span class="app-eyebrow">Nền tảng hệ thống</span>
+        <span class="app-eyebrow">Tổng quan nghiệp vụ</span>
         <h1>Chào mừng đến phần mềm quản lý bếp ăn</h1>
         <p>
-            Hệ thống đã có đăng nhập, phân quyền theo vai trò, phạm vi đơn vị
-            và kết nối cơ sở dữ liệu SQL Server.
+            Theo dõi quân nhân, chấm cơm, thanh toán không ăn và báo cáo quân số
+            theo đúng phạm vi đơn vị.
         </p>
     </div>
 </section>
 
-<section class="stats-grid" aria-label="Thống kê nền tảng">
+<section class="stats-grid dashboard-stats" aria-label="Thống kê nghiệp vụ">
     <article class="stat-card">
-        <span>Tài khoản</span>
-        <strong>@Model.UserCount</strong>
-        <small>@Model.ActiveUserCount đang hoạt động</small>
+        <span>Quân nhân</span>
+        <strong>@Model.PersonnelCount</strong>
+        <small>Đang hoạt động trong hệ thống</small>
     </article>
     <article class="stat-card">
         <span>Đơn vị</span>
         <strong>@Model.UnitCount</strong>
-        <small>Đã khởi tạo dữ liệu nền</small>
+        <small>Phạm vi quản lý dữ liệu</small>
     </article>
     <article class="stat-card">
-        <span>Vai trò</span>
-        <strong>@Model.RoleCount</strong>
-        <small>Quản trị, bếp, trực ban, chỉ huy</small>
+        <span>Đóng tiền ăn</span>
+        <strong>@Model.PayerCount</strong>
+        <small>Quân nhân thuộc đối tượng đóng</small>
+    </article>
+    <article class="stat-card">
+        <span>Kỳ chấm cơm</span>
+        <strong>@Model.AttendanceMonthCount</strong>
+        <small>Tháng đã khởi tạo dữ liệu</small>
     </article>
 </section>
 
 <section class="content-card">
     <div class="content-card-header">
         <div>
-            <span class="app-eyebrow">Sẵn sàng phát triển</span>
-            <h2>Trạng thái nền tảng</h2>
+            <span class="app-eyebrow">Module của Đức Anh</span>
+            <h2>Trạng thái nghiệp vụ</h2>
         </div>
         <span class="status-badge">Đã cấu hình</span>
     </div>
 
     <div class="foundation-list">
         <div>
-            <strong>ASP.NET Core MVC</strong>
-            <span>Solution và layout dùng chung đã hoạt động.</span>
+            <strong>Quân nhân và tiêu chuẩn ăn</strong>
+            <span>Quản lý thành phần ăn, mức hưởng và nguồn tiền.</span>
         </div>
         <div>
-            <strong>SQL Server + EF Core</strong>
-            <span>Database được tạo và cập nhật bằng migration.</span>
+            <strong>Chấm cơm tháng</strong>
+            <span>Khởi tạo đủ ba bữa, cắt cơm theo khoảng ngày và lưu lý do.</span>
         </div>
         <div>
-            <strong>Identity</strong>
-            <span>Đăng nhập, đăng xuất, khóa đăng nhập sai và mật khẩu băm.</span>
+            <strong>Thanh toán không ăn</strong>
+            <span>Tính đóng đầu tháng và hoàn trả theo đợt cắt cơm.</span>
         </div>
         <div>
-            <strong>Phân quyền theo đơn vị</strong>
-            <span>Role xác định chức năng; DonViId giới hạn phạm vi dữ liệu.</span>
+            <strong>Báo cáo quân số</strong>
+            <span>Tổng hợp ngày, tuần, tháng và thành phần ăn.</span>
         </div>
     </div>
 </section>

@@ -28,5 +28,17 @@ public class ChamCom
     [StringLength(150)]
     public string? NguoiCapNhat { get; set; }
 
+    [StringLength(100)]
+    public string? NguoiBaoCaoHoTen { get; set; }
+
+    [StringLength(50)]
+    public string? NguoiBaoCaoCapBac { get; set; }
+
+    [StringLength(100)]
+    public string? NguoiBaoCaoChucVu { get; set; }
+
+    [StringLength(150)]
+    public string? NguoiBaoCaoDonVi { get; set; }
+
     public DateTime? CapNhatLuc { get; set; }
 }

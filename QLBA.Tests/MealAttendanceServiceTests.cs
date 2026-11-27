@@ -73,7 +73,11 @@ public class MealAttendanceServiceTests
                 Dinner: true,
                 CoAn: false,
                 Reason: "Đi công tác",
-                UpdatedBy: "Trực ban Hệ 1"),
+                Reporter: new ReporterSnapshot(
+                    "Nguyễn Văn A",
+                    "Thượng úy",
+                    "Trực ban",
+                    "Hệ 1")),
             scopedDonViId: null);
 
         Assert.Equal(10, affected);
@@ -83,6 +87,8 @@ public class MealAttendanceServiceTests
                 x.QuanNhanId == person.Id
                 && !x.CoAn
                 && x.LyDo == "Đi công tác"
+                && x.NguoiBaoCaoCapBac == "Thượng úy"
+                && x.NguoiBaoCaoChucVu == "Trực ban"
                 && x.Ngay >= new DateOnly(2026, 9, 1)
                 && x.Ngay <= new DateOnly(2026, 9, 5)));
         Assert.True(await context.ChamComs.AnyAsync(x =>
@@ -117,7 +123,11 @@ public class MealAttendanceServiceTests
                     Dinner: false,
                     CoAn: false,
                     Reason: "Về đơn vị",
-                    UpdatedBy: "Trực ban Hệ 1"),
+                    Reporter: new ReporterSnapshot(
+                        "Nguyễn Văn A",
+                        "Thượng úy",
+                        "Trực ban",
+                        "Hệ 1")),
                 scopedDonViId: unitA.Id));
     }
 
@@ -147,7 +157,11 @@ public class MealAttendanceServiceTests
                     Dinner: false,
                     CoAn: false,
                     Reason: "Không ăn sáng",
-                    UpdatedBy: "Trực ban Hệ 1"),
+                    Reporter: new ReporterSnapshot(
+                        "Nguyễn Văn A",
+                        "Thượng úy",
+                        "Trực ban",
+                        "Hệ 1")),
                 scopedDonViId: null));
 
         Assert.Contains("bữa trưa", exception.Message, StringComparison.OrdinalIgnoreCase);

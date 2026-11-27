@@ -1,0 +1,65 @@
+@model RefundDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết hoàn tiền";
+
+    static string RuleName(RefundRule rule) => rule switch
+    {
+        RefundRule.LongFullDay => "Đợt từ 7 ngày",
+        RefundRule.PartialMeal => "Cắt một phần ngày",
+        _ => "Đợt dưới 7 ngày"
+    };
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Tháng @Model.Month.ToString("00")/@Model.Year</span>
+        <h1>Chi tiết hoàn tiền</h1>
+        <p>@Model.Person.HoTen · @Model.Person.DonVi?.TenDonVi</p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       asp-action="Index"
+       asp-route-year="@Model.Year"
+       asp-route-month="@Model.Month">Quay lại</a>
+</section>
+
+<section class="refund-hero">
+    <span>Tổng tiền dự kiến hoàn</span>
+    <strong>@Model.Result.TotalAmount.ToString("N0") VNĐ</strong>
+    <small>@Model.Result.Segments.Count đợt cắt cơm được ghi nhận</small>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle">
+            <thead>
+                <tr>
+                    <th>Đợt</th>
+                    <th>Khoảng ngày</th>
+                    <th class="text-end">Số ngày</th>
+                    <th>Quy tắc</th>
+                    <th class="text-end">Số tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var index = 0; index < Model.Result.Segments.Count; index++)
+                {
+                    var segment = Model.Result.Segments[index];
+                    <tr>
+                        <td>@(index + 1)</td>
+                        <td>
+                            @segment.StartDate.ToString("dd/MM/yyyy")
+                            @if (segment.EndDate != segment.StartDate)
+                            {
+                                <span> - @segment.EndDate.ToString("dd/MM/yyyy")</span>
+                            }
+                        </td>
+                        <td class="text-end">@segment.DayCount</td>
+                        <td><span class="status-badge">@RuleName(segment.Rule)</span></td>
+                        <td class="text-end"><strong>@segment.Amount.ToString("N0")</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

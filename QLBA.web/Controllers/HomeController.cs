@@ -24,7 +24,10 @@ namespace QLBA.web.Controllers
                 UserCount = await _context.Users.CountAsync(),
                 ActiveUserCount = await _context.Users.CountAsync(x => x.IsActive),
                 UnitCount = await _context.DonVis.CountAsync(x => x.IsActive),
-                RoleCount = await _context.Roles.CountAsync()
+                RoleCount = await _context.Roles.CountAsync(),
+                PersonnelCount = await _context.QuanNhans.CountAsync(x => x.IsActive),
+                PayerCount = await _context.QuanNhans.CountAsync(x => x.IsActive && x.DangDongTien),
+                AttendanceMonthCount = await _context.KyChamComs.CountAsync()
             };
 
             return View(model);
