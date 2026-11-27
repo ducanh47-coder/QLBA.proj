@@ -1,0 +1,55 @@
+@model LoginViewModel
+
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-form-header">
+    <span class="app-eyebrow">Cổng truy cập nội bộ</span>
+    <h2>Đăng nhập hệ thống</h2>
+    <p>Sử dụng tài khoản được quản trị viên cấp.</p>
+</div>
+
+<form asp-action="Login" method="post" class="auth-form">
+    <input asp-for="ReturnUrl" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger auth-validation"></div>
+
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label"></label>
+        <input asp-for="UserName" class="form-control form-control-lg"
+               autocomplete="username" autofocus />
+        <span asp-validation-for="UserName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control form-control-lg"
+               autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="RememberMe" class="form-check-input" />
+        <label asp-for="RememberMe" class="form-check-label"></label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
+</form>
+
+@if (ViewData["ShowDemoAccounts"] is true)
+{
+    <div class="auth-demo">
+        <strong>Tài khoản kiểm thử</strong>
+        <span>Mật khẩu chung: <code>Qlba@@2026</code></span>
+        <span><code>admin@qlba.local</code> · Quản trị</span>
+        <span><code>bep@qlba.local</code> · Quản lý bếp</span>
+        <span><code>trucban.tb1@qlba.local</code> · Trực ban Tiểu đoàn 1</span>
+        <span><code>chihuy@qlba.local</code> · Chỉ huy</span>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,55 @@
+@model SystemInfoViewModel
+
+@{
+    ViewData["Title"] = "Cấu hình nền tảng";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Quản trị</span>
+        <h1>Cấu hình nền tảng</h1>
+        <p>Trang kiểm tra role, đơn vị và kết nối dữ liệu dành cho quản trị viên và quản lý bếp.</p>
+    </div>
+    <span class="status-badge">@Model.UserCount tài khoản</span>
+</section>
+
+<div class="admin-grid">
+    <section class="content-card">
+        <div class="content-card-header">
+            <div>
+                <span class="app-eyebrow">Phạm vi dữ liệu</span>
+                <h2>Đơn vị</h2>
+            </div>
+        </div>
+        <div class="data-list">
+            @foreach (var unit in Model.Units)
+            {
+                <div class="data-list-row">
+                    <div>
+                        <strong>@unit.TenDonVi</strong>
+                        <span>@unit.CapDonVi</span>
+                    </div>
+                    <code>@unit.MaDonVi</code>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="content-card-header">
+            <div>
+                <span class="app-eyebrow">Kiểm soát truy cập</span>
+                <h2>Vai trò</h2>
+            </div>
+        </div>
+        <div class="data-list">
+            @foreach (var role in Model.Roles)
+            {
+                <div class="data-list-row">
+                    <strong>@role</strong>
+                    <span class="status-badge">Identity role</span>
+                </div>
+            }
+        </div>
+    </section>
+</div>

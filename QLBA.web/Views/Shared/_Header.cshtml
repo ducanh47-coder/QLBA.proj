@@ -1,0 +1,42 @@
+@{
+    var displayName = User.FindFirstValue(ClaimTypes.GivenName)
+        ?? User.Identity?.Name
+        ?? "Người dùng";
+    var capBac = User.FindFirstValue(AppClaimTypes.CapBac);
+    var chucVu = User.FindFirstValue(AppClaimTypes.ChucVu);
+    var roleNames = string.Join(", ", User.FindAll(ClaimTypes.Role).Select(x => x.Value));
+}
+
+<header class="app-header">
+    <div class="app-header-left">
+        <button class="app-menu-button" type="button" id="sidebarToggle"
+                aria-controls="appSidebar" aria-expanded="false" aria-label="Mở thanh điều hướng">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div>
+            <span class="app-eyebrow">Hệ thống quản lý bếp ăn</span>
+            <strong class="app-page-title">@ViewData["Title"]</strong>
+        </div>
+    </div>
+
+    <div class="app-user">
+        <div class="app-user-text">
+            <strong>@displayName</strong>
+            <small>
+                @if (!string.IsNullOrWhiteSpace(capBac))
+                {
+                    <span>@capBac · </span>
+                }
+                @(chucVu ?? roleNames)
+            </small>
+        </div>
+        <div class="app-avatar" aria-hidden="true">
+            @displayName.Trim().FirstOrDefault()
+        </div>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Đăng xuất</button>
+        </form>
+    </div>
+</header>

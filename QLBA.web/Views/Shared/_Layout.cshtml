@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173f35" />
+    <title>@ViewData["Title"] - Quản lý bếp ăn</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="app-body">
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar" aria-label="Điều hướng chính">
+            <partial name="_Sidebar" />
+        </aside>
+
+        <div class="app-main">
+            <partial name="_Header" />
+
+            <main class="app-content" role="main">
+                <partial name="_Alert" />
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>Hệ thống quản lý bếp ăn Quân đội</span>
+                <span>Trung tâm huấn luyện 125 · @DateTime.Now.Year</span>
+            </footer>
+        </div>
+    </div>
+
+    <button type="button" class="sidebar-backdrop" id="sidebarBackdrop"
+            aria-label="Đóng thanh điều hướng"></button>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

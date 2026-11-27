@@ -1,0 +1,62 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string ActiveClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : string.Empty;
+}
+
+<div class="app-brand">
+    <span class="app-brand-mark">125</span>
+    <div>
+        <strong>QLBA</strong>
+        <small>Quản lý bếp ăn</small>
+    </div>
+</div>
+
+<nav class="app-nav">
+    <div class="app-nav-group">
+        <span class="app-nav-title">Tổng quan</span>
+        <a class="app-nav-link @ActiveClass("Home")"
+           asp-controller="Home" asp-action="Index">
+            Bảng điều khiển
+        </a>
+    </div>
+
+    <div class="app-nav-group">
+        <span class="app-nav-title">Nghiệp vụ</span>
+        <span class="app-nav-link disabled" aria-disabled="true">Chấm cơm</span>
+        <span class="app-nav-link disabled" aria-disabled="true">Thực đơn tuần</span>
+        <span class="app-nav-link disabled" aria-disabled="true">Kho lương thực</span>
+        <span class="app-nav-link disabled" aria-disabled="true">Thanh toán không ăn</span>
+        <span class="app-nav-link disabled" aria-disabled="true">Báo cáo</span>
+    </div>
+
+    @if (User.IsInRole(AppRoles.QuanTri) || User.IsInRole(AppRoles.QuanLyBep))
+    {
+        <div class="app-nav-group">
+            <span class="app-nav-title">Quản trị</span>
+            <a class="app-nav-link @ActiveClass("System")"
+               asp-controller="System" asp-action="Index">
+                Cấu hình nền tảng
+            </a>
+            <span class="app-nav-link disabled" aria-disabled="true">Đơn vị và quân nhân</span>
+            <span class="app-nav-link disabled" aria-disabled="true">Tiêu chuẩn ăn</span>
+            <span class="app-nav-link disabled" aria-disabled="true">Món ăn và nguyên liệu</span>
+        </div>
+    }
+
+    @if (User.IsInRole(AppRoles.QuanTri))
+    {
+        <div class="app-nav-group">
+            <span class="app-nav-title">Hệ thống</span>
+            <span class="app-nav-link disabled" aria-disabled="true">Tài khoản và phân quyền</span>
+        </div>
+    }
+</nav>
+
+<div class="app-sidebar-note">
+    <strong>Giai đoạn nền tảng</strong>
+    <span>Các module nghiệp vụ sẽ xuất hiện khi controller tương ứng được bổ sung.</span>
+</div>

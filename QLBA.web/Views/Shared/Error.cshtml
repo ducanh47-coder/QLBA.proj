@@ -1,0 +1,18 @@
+@model ErrorViewModel
+
+@{
+    ViewData["Title"] = "Lỗi hệ thống";
+}
+
+<section class="content-card empty-state">
+    <span class="status-badge status-badge-danger">Lỗi hệ thống</span>
+    <h1>Không thể xử lý yêu cầu</h1>
+    <p>Vui lòng thử lại. Nếu lỗi tiếp tục xuất hiện, hãy liên hệ quản trị viên.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="text-muted">Mã yêu cầu: <code>@Model.RequestId</code></p>
+    }
+
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Về bảng điều khiển</a>
+</section>
