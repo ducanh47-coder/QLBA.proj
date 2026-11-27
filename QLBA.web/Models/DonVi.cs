@@ -23,4 +23,8 @@ public class DonVi
     public bool IsActive { get; set; } = true;
 
     public ICollection<ApplicationUser> NguoiDungs { get; set; } = new List<ApplicationUser>();
+
+    public ICollection<QuanNhan> QuanNhans { get; set; } = new List<QuanNhan>();
+
+    public ICollection<BaoCaoQuanSo> BaoCaoQuanSos { get; set; } = new List<BaoCaoQuanSo>();
 }

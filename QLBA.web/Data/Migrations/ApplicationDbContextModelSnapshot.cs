@@ -244,6 +244,137 @@ namespace QLBA.web.Data.Migrations
                     b.ToTable("NguoiDung", (string)null);
                 });
 
+            modelBuilder.Entity("QLBA.web.Models.BaoCaoQuanSo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CapBac")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ChucVu")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DonViId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("LoaiBaoCao")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<string>("NguoiBaoCao")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NguoiTaoId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SoHaSiQuan")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoHocVienSiQuan")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoKhac")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoQuanNhanChuyenNghiep")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoSiQuan")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoSuatChieu")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoSuatSang")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoSuatTrua")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TenDonViSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("TongQuanSo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DonViId", "Ngay", "LoaiBaoCao");
+
+                    b.ToTable("BaoCaoQuanSo", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.ChamCom", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Buoi")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CapNhatLuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("CoAn")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("KyChamComId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LyDo")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateOnly>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("QuanNhanId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TienAnApDung")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuanNhanId");
+
+                    b.HasIndex("Ngay", "Buoi");
+
+                    b.HasIndex("KyChamComId", "QuanNhanId", "Ngay", "Buoi")
+                        .IsUnique();
+
+                    b.ToTable("ChamCom", (string)null);
+                });
+
             modelBuilder.Entity("QLBA.web.Models.DonVi", b =>
                 {
                     b.Property<int>("Id")
@@ -279,6 +410,245 @@ namespace QLBA.web.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("DonVi", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.KyChamCom", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("DenNgay")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LockedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("MucDongCoBanNgay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Nam")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Thang")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TrangThai")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("TuNgay")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nam", "Thang")
+                        .IsUnique();
+
+                    b.ToTable("KyChamCom", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.NgayLe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("MucTienNgay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<string>("TenNgayLe")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ngay")
+                        .IsUnique();
+
+                    b.ToTable("NgayLe", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.QuanNhan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CapBac")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ChucVu")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("DangDongTien")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DonViId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("HoTen")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LoaiDoiTuong")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MaQuanNhan")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateOnly?>("NgayRaDonVi")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("NgayVaoDonVi")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TieuChuanAnId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaQuanNhan")
+                        .IsUnique();
+
+                    b.HasIndex("TieuChuanAnId");
+
+                    b.HasIndex("DonViId", "IsActive");
+
+                    b.ToTable("QuanNhan", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.ThanhToanTienAn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("MucDongNgay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Nam")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("NgayDong")
+                        .HasColumnType("date");
+
+                    b.Property<int>("QuanNhanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoNgayTinhPhi")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SoTienDaDong")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SoTienPhaiDong")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Thang")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuanNhanId", "Nam", "Thang")
+                        .IsUnique();
+
+                    b.ToTable("ThanhToanTienAn", (string)null);
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.TieuChuanAn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CaloToiDa")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CaloToiThieu")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CanCuPhapLy")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly?>("HieuLucDen")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("HieuLucTu")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MaTieuChuan")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("MucDongCoBanNgay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MucTienNgay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TenTieuChuan")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaTieuChuan")
+                        .IsUnique();
+
+                    b.ToTable("TieuChuanAn", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -342,9 +712,90 @@ namespace QLBA.web.Data.Migrations
                     b.Navigation("DonVi");
                 });
 
+            modelBuilder.Entity("QLBA.web.Models.BaoCaoQuanSo", b =>
+                {
+                    b.HasOne("QLBA.web.Models.DonVi", "DonVi")
+                        .WithMany("BaoCaoQuanSos")
+                        .HasForeignKey("DonViId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DonVi");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.ChamCom", b =>
+                {
+                    b.HasOne("QLBA.web.Models.KyChamCom", "KyChamCom")
+                        .WithMany("ChamComs")
+                        .HasForeignKey("KyChamComId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("QLBA.web.Models.QuanNhan", "QuanNhan")
+                        .WithMany("ChamComs")
+                        .HasForeignKey("QuanNhanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("KyChamCom");
+
+                    b.Navigation("QuanNhan");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.QuanNhan", b =>
+                {
+                    b.HasOne("QLBA.web.Models.DonVi", "DonVi")
+                        .WithMany("QuanNhans")
+                        .HasForeignKey("DonViId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QLBA.web.Models.TieuChuanAn", "TieuChuanAn")
+                        .WithMany("QuanNhans")
+                        .HasForeignKey("TieuChuanAnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DonVi");
+
+                    b.Navigation("TieuChuanAn");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.ThanhToanTienAn", b =>
+                {
+                    b.HasOne("QLBA.web.Models.QuanNhan", "QuanNhan")
+                        .WithMany("ThanhToanTienAns")
+                        .HasForeignKey("QuanNhanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("QuanNhan");
+                });
+
             modelBuilder.Entity("QLBA.web.Models.DonVi", b =>
                 {
+                    b.Navigation("BaoCaoQuanSos");
+
                     b.Navigation("NguoiDungs");
+
+                    b.Navigation("QuanNhans");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.KyChamCom", b =>
+                {
+                    b.Navigation("ChamComs");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.QuanNhan", b =>
+                {
+                    b.Navigation("ChamComs");
+
+                    b.Navigation("ThanhToanTienAns");
+                });
+
+            modelBuilder.Entity("QLBA.web.Models.TieuChuanAn", b =>
+                {
+                    b.Navigation("QuanNhans");
                 });
 #pragma warning restore 612, 618
         }

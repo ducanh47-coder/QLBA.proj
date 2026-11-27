@@ -31,6 +31,7 @@
             await SeedUnitsAsync(context);
 
             var units = await context.DonVis.ToDictionaryAsync(x => x.MaDonVi);
+            await SeedPersonnelCatalogAsync(context, units);
 
             await EnsureUserAsync(
                 userManager,
@@ -111,6 +112,158 @@
                 if (!await context.DonVis.AnyAsync(x => x.MaDonVi == unit.MaDonVi))
                 {
                     context.DonVis.Add(unit);
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        private static async Task SeedPersonnelCatalogAsync(
+            ApplicationDbContext context,
+            IReadOnlyDictionary<string, DonVi> units)
+        {
+            var standards = new[]
+            {
+                new TieuChuanAn
+                {
+                    MaTieuChuan = "TC-HOCVIEN",
+                    TenTieuChuan = "Học viên hạ sĩ quan",
+                    MucTienNgay = 101_000m,
+                    MucDongCoBanNgay = 72_000m,
+                    CaloToiThieu = 0,
+                    HieuLucTu = new DateOnly(2026, 7, 1),
+                    CanCuPhapLy = "Thông tư 48/2026/TT-BQP - cấu hình mức áp dụng"
+                },
+                new TieuChuanAn
+                {
+                    MaTieuChuan = "TC-COBAN",
+                    TenTieuChuan = "Sĩ quan, quân nhân chuyên nghiệp",
+                    MucTienNgay = 72_000m,
+                    MucDongCoBanNgay = 72_000m,
+                    CaloToiThieu = 0,
+                    HieuLucTu = new DateOnly(2026, 7, 1),
+                    CanCuPhapLy = "Mức đóng cơ bản theo khảo sát nghiệp vụ"
+                }
+            };
+
+            foreach (var standard in standards)
+            {
+                if (!await context.TieuChuanAns.AnyAsync(x => x.MaTieuChuan == standard.MaTieuChuan))
+                {
+                    context.TieuChuanAns.Add(standard);
+                }
+            }
+
+            await context.SaveChangesAsync();
+
+            var standardByCode = await context.TieuChuanAns
+                .ToDictionaryAsync(x => x.MaTieuChuan);
+
+            var personnel = new[]
+            {
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-TT-01",
+                    HoTen = "Quân nhân mẫu Trung tâm 1",
+                    CapBac = "Đại úy",
+                    ChucVu = "Nhân viên",
+                    DonViId = units["TT"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.SiQuan,
+                    TieuChuanAnId = standardByCode["TC-COBAN"].Id,
+                    DangDongTien = true,
+                    NgayVaoDonVi = new DateOnly(2026, 1, 5)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-TT-02",
+                    HoTen = "Quân nhân mẫu Trung tâm 2",
+                    CapBac = "Thượng úy",
+                    ChucVu = "Nhân viên",
+                    DonViId = units["TT"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.QuanNhanChuyenNghiep,
+                    TieuChuanAnId = standardByCode["TC-COBAN"].Id,
+                    DangDongTien = true,
+                    NgayVaoDonVi = new DateOnly(2026, 2, 10)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-VB-01",
+                    HoTen = "Quân nhân mẫu Vệ binh 1",
+                    CapBac = "Trung úy",
+                    ChucVu = "Trung đội trưởng",
+                    DonViId = units["DBVB"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.SiQuan,
+                    TieuChuanAnId = standardByCode["TC-COBAN"].Id,
+                    DangDongTien = true,
+                    NgayVaoDonVi = new DateOnly(2026, 3, 1)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-VB-02",
+                    HoTen = "Quân nhân mẫu Vệ binh 2",
+                    CapBac = "Binh nhất",
+                    ChucVu = "Chiến sĩ",
+                    DonViId = units["DBVB"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.HaSiQuan,
+                    TieuChuanAnId = standardByCode["TC-HOCVIEN"].Id,
+                    DangDongTien = false,
+                    NgayVaoDonVi = new DateOnly(2026, 8, 1)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-H1-01",
+                    HoTen = "Học viên mẫu Hệ 1",
+                    CapBac = "Hạ sĩ",
+                    ChucVu = "Học viên",
+                    DonViId = units["H1"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.HocVienSiQuan,
+                    TieuChuanAnId = standardByCode["TC-HOCVIEN"].Id,
+                    DangDongTien = false,
+                    NgayVaoDonVi = new DateOnly(2026, 8, 15)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-H1-02",
+                    HoTen = "Cán bộ mẫu Hệ 1",
+                    CapBac = "Đại úy",
+                    ChucVu = "Trợ lý",
+                    DonViId = units["H1"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.SiQuan,
+                    TieuChuanAnId = standardByCode["TC-COBAN"].Id,
+                    DangDongTien = true,
+                    NgayVaoDonVi = new DateOnly(2026, 1, 10)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-TB1-01",
+                    HoTen = "Học viên mẫu Tiểu đoàn 1",
+                    CapBac = "Binh nhì",
+                    ChucVu = "Học viên",
+                    DonViId = units["TB1"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.HaSiQuan,
+                    TieuChuanAnId = standardByCode["TC-HOCVIEN"].Id,
+                    DangDongTien = false,
+                    NgayVaoDonVi = new DateOnly(2026, 9, 1)
+                },
+                new QuanNhan
+                {
+                    MaQuanNhan = "DEMO-TB1-02",
+                    HoTen = "Cán bộ mẫu Tiểu đoàn 1",
+                    CapBac = "Thượng úy",
+                    ChucVu = "Đại đội trưởng",
+                    DonViId = units["TB1"].Id,
+                    LoaiDoiTuong = LoaiDoiTuongAn.SiQuan,
+                    TieuChuanAnId = standardByCode["TC-COBAN"].Id,
+                    DangDongTien = true,
+                    NgayVaoDonVi = new DateOnly(2026, 1, 15)
+                }
+            };
+
+            foreach (var person in personnel)
+            {
+                if (!await context.QuanNhans.AnyAsync(x => x.MaQuanNhan == person.MaQuanNhan))
+                {
+                    context.QuanNhans.Add(person);
                 }
             }
 
