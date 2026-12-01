@@ -1,0 +1,123 @@
+@model SubmitPersonnelReportViewModel
+
+@{
+    ViewData["Title"] = "Gửi báo cáo quân số";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Báo cáo đơn vị</span>
+        <h1>Gửi báo cáo quân số</h1>
+        <p>Báo cáo thường xuyên sẽ cập nhật bản ghi của cùng đơn vị, ngày và loại báo cáo.</p>
+    </div>
+</section>
+
+<form asp-action="SubmitPersonnel" method="post" class="content-card form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-grid">
+        <div>
+            <label asp-for="DonViId" class="form-label">Đơn vị</label>
+            <select asp-for="DonViId" asp-items="Model.UnitOptions" class="form-select">
+                <option value="">Chọn đơn vị</option>
+            </select>
+            <span asp-validation-for="DonViId" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="ReportType" class="form-label"></label>
+            <select asp-for="ReportType"
+                    asp-items="Html.GetEnumSelectList<LoaiBaoCaoQuanSo>()"
+                    class="form-select"></select>
+        </div>
+    </div>
+
+    <div class="section-divider"><span>Thành phần quân số</span></div>
+
+    <div class="number-grid">
+        <div>
+            <label asp-for="TongQuanSo" class="form-label"></label>
+            <input asp-for="TongQuanSo" class="form-control" />
+            <span asp-validation-for="TongQuanSo" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="SoHaSiQuan" class="form-label"></label>
+            <input asp-for="SoHaSiQuan" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoHocVienSiQuan" class="form-label"></label>
+            <input asp-for="SoHocVienSiQuan" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoSiQuan" class="form-label"></label>
+            <input asp-for="SoSiQuan" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoQuanNhanChuyenNghiep" class="form-label"></label>
+            <input asp-for="SoQuanNhanChuyenNghiep" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoKhac" class="form-label"></label>
+            <input asp-for="SoKhac" class="form-control" />
+        </div>
+    </div>
+
+    <div class="section-divider"><span>Số suất ăn trong ngày</span></div>
+
+    <div class="number-grid">
+        <div>
+            <label asp-for="SoSuatSang" class="form-label"></label>
+            <input asp-for="SoSuatSang" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoSuatTrua" class="form-label"></label>
+            <input asp-for="SoSuatTrua" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="SoSuatChieu" class="form-label"></label>
+            <input asp-for="SoSuatChieu" class="form-control" />
+        </div>
+    </div>
+
+    <div class="section-divider"><span>Người báo cáo</span></div>
+
+    <div class="form-grid">
+        <div>
+            <label asp-for="ReporterHoTen" class="form-label"></label>
+            <input asp-for="ReporterHoTen" class="form-control" />
+            <span asp-validation-for="ReporterHoTen" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterCapBac" class="form-label"></label>
+            <input asp-for="ReporterCapBac" class="form-control" />
+            <span asp-validation-for="ReporterCapBac" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterChucVu" class="form-label"></label>
+            <input asp-for="ReporterChucVu" class="form-control" />
+            <span asp-validation-for="ReporterChucVu" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterDonVi" class="form-label"></label>
+            <input asp-for="ReporterDonVi" class="form-control" />
+            <span asp-validation-for="ReporterDonVi" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label asp-for="Note" class="form-label"></label>
+        <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-outline-secondary" asp-action="Personnel">Hủy</a>
+        <button class="btn btn-primary" type="submit">Gửi báo cáo</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

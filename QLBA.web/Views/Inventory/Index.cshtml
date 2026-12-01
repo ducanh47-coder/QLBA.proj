@@ -1,0 +1,122 @@
+@model InventoryDashboardViewModel
+
+@{
+    ViewData["Title"] = "Kho lương thực";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Quản lý kho</span>
+        <h1>Tồn kho lương thực, thực phẩm</h1>
+        <p>Giá nhập tự động lấy theo văn bản hội đồng giá đang có hiệu lực.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-controller="StockImport" asp-action="Create">Nhập kho</a>
+        <a class="btn btn-outline-primary" asp-controller="StockIssue" asp-action="Create">Xuất kho</a>
+    </div>
+</section>
+
+<section class="attendance-summary">
+    <article class="stat-card">
+        <span>Giá trị tồn kho</span>
+        <strong>@Model.TotalStockValue.ToString("N0")</strong>
+        <small>VNĐ theo giá bình quân</small>
+    </article>
+    <article class="stat-card">
+        <span>Nguyên liệu</span>
+        <strong>@Model.IngredientCount</strong>
+        <small>@Model.LowStockCount mặt hàng dưới mức tối thiểu</small>
+    </article>
+    <article class="stat-card">
+        <span>Xuất kho tháng này</span>
+        <strong>@Model.MonthlyIssueValue.ToString("N0")</strong>
+        <small>Tổng chi phí sau tỷ lệ: @Model.MonthlyCost.TotalCost.ToString("N0") VNĐ</small>
+    </article>
+</section>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Cảnh báo</span>
+            <h2>Nguyên liệu cần chú ý</h2>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Tồn</th>
+                    <th class="text-end">Mức tối thiểu</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Ingredients)
+                {
+                    <tr>
+                        <td data-label="Nguyên liệu">
+                            <strong>@item.TenNguyenLieu</strong>
+                            <small class="d-block text-muted">@item.MaNguyenLieu</small>
+                        </td>
+                        <td class="text-end" data-label="Tồn">
+                            @item.SoLuongTon.ToString("N3") @item.DonViTinh?.TenDonViTinh
+                        </td>
+                        <td class="text-end" data-label="Tối thiểu">@item.MucTonToiThieu.ToString("N3")</td>
+                        <td data-label="Trạng thái">
+                            @if (item.SoLuongTon <= item.MucTonToiThieu)
+                            {
+                                <span class="status-badge status-badge-warning">Cần nhập thêm</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge-success">Đủ tồn</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Hạn sử dụng</span>
+            <h2>Các lần nhập hết hạn trong 30 ngày</h2>
+        </div>
+    </div>
+    @if (Model.ExpiringImports.Count == 0)
+    {
+        <p class="text-muted mb-0">Không có lần nhập nào sắp hết hạn.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>Phiếu nhập</th>
+                        <th>Nguyên liệu</th>
+                        <th class="text-end">Số lượng</th>
+                        <th>Hạn dùng</th>
+                        <th class="text-end">Còn lại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ExpiringImports)
+                    {
+                        <tr>
+                            <td data-label="Phiếu nhập">@item.SoPhieu</td>
+                            <td data-label="Nguyên liệu">@item.TenNguyenLieu</td>
+                            <td class="text-end" data-label="Số lượng">@item.SoLuong.ToString("N3")</td>
+                            <td data-label="Hạn dùng">@item.HanSuDung.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end" data-label="Còn lại">@item.DaysRemaining ngày</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

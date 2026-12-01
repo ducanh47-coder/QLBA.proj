@@ -1,0 +1,37 @@
+@model FinanceReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo thu chi";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Tháng @Model.Month.ToString("00")/@Model.Year</span>
+        <h1>Báo cáo thu chi</h1>
+        <p>Tiền ăn, hoàn trả và chi phí xuất kho đã xác nhận được tổng hợp theo tháng.</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Personnel">Báo cáo quân số</a>
+</section>
+
+<section class="finance-grid">
+    <article class="finance-card finance-income">
+        <span>Thu tiền ăn</span>
+        <strong>@Model.PaidRevenue.ToString("N0") VNĐ</strong>
+        <small>Tiền đã ghi nhận trong tháng</small>
+    </article>
+    <article class="finance-card finance-refund">
+        <span>Hoàn trả không ăn</span>
+        <strong>@Model.RefundTotal.ToString("N0") VNĐ</strong>
+        <small>Dự kiến theo dữ liệu chấm cơm</small>
+    </article>
+    <article class="finance-card">
+        <span>Chi từ kho</span>
+        <strong>@Model.PendingExpenseTotal.ToString("N0") VNĐ</strong>
+        <small>Phiếu xuất kho đã xác nhận trong tháng</small>
+    </article>
+    <article class="finance-card @(Model.IsWithinTolerance ? "finance-ok" : "finance-warning")">
+        <span>Chênh lệch tạm tính</span>
+        <strong>@Model.Difference.ToString("N0") VNĐ</strong>
+        <small>@(Model.IsWithinTolerance ? "Trong ngưỡng 1.000 VNĐ" : "Vượt ngưỡng 1.000 VNĐ")</small>
+    </article>
+</section>

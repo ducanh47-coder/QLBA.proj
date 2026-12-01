@@ -12,10 +12,14 @@ public sealed class ApplicationUserClaimsPrincipalFactory
     public ApplicationUserClaimsPrincipalFactory(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager,
-        IOptions<IdentityOptions> optionsAccessor)
+        IOptions<IdentityOptions> optionsAccessor,
+        PermissionService permissionService)
         : base(userManager, roleManager, optionsAccessor)
     {
+        _permissionService = permissionService;
     }
+
+    private readonly PermissionService _permissionService;
 
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(ApplicationUser user)
     {
@@ -38,6 +42,13 @@ public sealed class ApplicationUserClaimsPrincipalFactory
         if (!string.IsNullOrWhiteSpace(user.ChucVu))
         {
             identity.AddClaim(new Claim(AppClaimTypes.ChucVu, user.ChucVu));
+        }
+
+        var roles = await UserManager.GetRolesAsync(user);
+        var permissions = await _permissionService.GetPermissionsForRolesAsync(roles);
+        foreach (var permission in permissions.OrderBy(x => x, StringComparer.Ordinal))
+        {
+            identity.AddClaim(new Claim(AppClaimTypes.Permission, permission));
         }
 
         return identity;

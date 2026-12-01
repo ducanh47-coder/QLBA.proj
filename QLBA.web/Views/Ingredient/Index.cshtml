@@ -1,0 +1,63 @@
+@model IReadOnlyList<NguyenLieu>
+
+@{
+    ViewData["Title"] = "Nguyên liệu";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục kho</span>
+        <h1>Nguyên liệu</h1>
+        <p>Theo dõi đơn vị tính, tồn hiện tại và mức cảnh báo.</p>
+    </div>
+    @if (User.HasPermission(AppPermissions.IngredientManage))
+    {
+        <a class="btn btn-primary" asp-action="Edit">Thêm nguyên liệu</a>
+    }
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Tồn</th>
+                    <th class="text-end">Tối thiểu</th>
+                    <th class="text-end">Giá bình quân</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ingredient in Model)
+                {
+                    <tr class="@(ingredient.SoLuongTon <= ingredient.MucTonToiThieu ? "table-warning" : null)">
+                        <td data-label="Mã"><strong>@ingredient.MaNguyenLieu</strong></td>
+                        <td data-label="Nguyên liệu">
+                            @ingredient.TenNguyenLieu
+                            <small class="d-block text-muted">@ingredient.NhomNguyenLieu</small>
+                        </td>
+                        <td class="text-end" data-label="Tồn">
+                            @ingredient.SoLuongTon.ToString("N3") @ingredient.DonViTinh?.TenDonViTinh
+                        </td>
+                        <td class="text-end" data-label="Tối thiểu">
+                            @ingredient.MucTonToiThieu.ToString("N3")
+                        </td>
+                        <td class="text-end" data-label="Giá bình quân">
+                            @ingredient.GiaBinhQuan.ToString("N0") VNĐ
+                        </td>
+                        <td class="text-end">
+                            @if (User.HasPermission(AppPermissions.IngredientManage))
+                            {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit" asp-route-id="@ingredient.Id">Sửa</a>
+                        
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

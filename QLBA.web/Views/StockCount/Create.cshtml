@@ -1,0 +1,53 @@
+@model StockCountCreateViewModel
+
+@{
+    ViewData["Title"] = "Tạo phiếu kiểm kê";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Kiểm kê kho</span>
+        <h1>Tạo phiếu kiểm kê</h1>
+        <p>
+            Số sổ được chụp tại thời điểm tạo phiếu. Nhập số thực đếm được;
+            chênh lệch chỉ được áp dụng sau khi xác nhận.
+        </p>
+    </div>
+</section>
+
+<section class="content-card">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-grid">
+            <div>
+                <label asp-for="NgayKiemKe" class="form-label"></label>
+                <input asp-for="NgayKiemKe" class="form-control" type="date" />
+                <span asp-validation-for="NgayKiemKe" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="NguoiKiem" class="form-label"></label>
+                <input asp-for="NguoiKiem" class="form-control" />
+                <span asp-validation-for="NguoiKiem" class="text-danger"></span>
+            </div>
+            <div class="form-span-2">
+                <label asp-for="GhiChu" class="form-label"></label>
+                <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="GhiChu" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="content-card-header mt-4">
+            <div>
+                <h2>Đối chiếu nguyên liệu</h2>
+                <p class="mb-0">Số thực tế có thể bằng 0 hoặc lớn hơn số sổ.</p>
+            </div>
+        </div>
+        <span asp-validation-for="Lines" class="text-danger"></span>
+        @await Html.PartialAsync("_StockCountLines", Model.Lines)
+
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Lưu phiếu nháp</button>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,54 @@
+@model IReadOnlyList<PhieuNhapKho>
+
+@{
+    ViewData["Title"] = "Phiếu nhập kho";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Kho lương thực</span>
+        <h1>Phiếu nhập kho</h1>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Lập phiếu nhập</a>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Số phiếu</th>
+                    <th>Ngày nhập</th>
+                    <th>Nhà cung cấp</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ var index = 0; }
+                @foreach (var document in Model)
+                {
+                    index++;
+                    <tr>
+                        <td data-label="STT">@index</td>
+                        <td data-label="Số phiếu"><strong>@document.SoPhieu</strong></td>
+                        <td data-label="Ngày nhập">@document.NgayNhap.ToString("dd/MM/yyyy")</td>
+                        <td data-label="Nhà cung cấp">@document.NhaCungCap?.TenNhaCungCap</td>
+                        <td class="text-end" data-label="Tổng tiền">@document.TongTien.ToString("N0") VNĐ</td>
+                        <td data-label="Trạng thái">
+                            <span class="status-badge @(document.TrangThai == TrangThaiChungTu.DaKhoa ? "status-badge-success" : "status-badge-muted")">
+                                @(document.TrangThai == TrangThaiChungTu.DaKhoa ? "Đã nhập kho" : "Lưu nháp")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Details" asp-route-id="@document.Id">Mở phiếu</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

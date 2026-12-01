@@ -38,17 +38,34 @@
     <button type="submit" class="btn btn-primary btn-lg w-100">Đăng nhập</button>
 </form>
 
-@if (ViewData["ShowDemoAccounts"] is true)
-{
-    <div class="auth-demo">
-        <strong>Tài khoản kiểm thử</strong>
-        <span>Mật khẩu chung: <code>Qlba@@2026</code></span>
-        <span><code>admin@qlba.local</code> · Quản trị</span>
-        <span><code>bep@qlba.local</code> · Quản lý bếp</span>
-        <span><code>trucban.tb1@qlba.local</code> · Trực ban Tiểu đoàn 1</span>
-        <span><code>chihuy@qlba.local</code> · Chỉ huy</span>
+<aside class="auth-login-hint" aria-label="Gợi ý tài khoản đăng nhập">
+    <div class="auth-login-hint-heading">
+        <strong>Gợi ý tài khoản đăng nhập</strong>
+        <span>Chọn tài khoản phù hợp với vai trò cần sử dụng.</span>
     </div>
-}
+    <div class="auth-login-accounts">
+        <div>
+            <span>Quản trị hệ thống</span>
+            <code>admin@qlba.local</code>
+        </div>
+        <div>
+            <span>Quản lý bếp</span>
+            <code>bep@qlba.local</code>
+        </div>
+        <div>
+            <span>Trực ban Tiểu đoàn 1</span>
+            <code>trucban.tb1@qlba.local</code>
+        </div>
+        <div>
+            <span>Chỉ huy</span>
+            <code>chihuy@qlba.local</code>
+        </div>
+    </div>
+    <div class="auth-login-password">
+        <span>Mật khẩu khởi tạo</span>
+        <code>Qlba@2026</code>
+    </div>
+</aside>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

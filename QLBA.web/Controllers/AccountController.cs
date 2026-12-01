@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using QLBA.web.Models;
+using QLBA.web.Services;
 
 namespace QLBA.web.Controllers;
 
@@ -9,16 +10,13 @@ public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IWebHostEnvironment _environment;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
-        UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+        UserManager<ApplicationUser> userManager)
     {
         _signInManager = signInManager;
         _userManager = userManager;
-        _environment = environment;
     }
 
     [AllowAnonymous]
@@ -27,10 +25,9 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectByDefaultLanding();
         }
 
-        SetDemoHint();
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
@@ -39,8 +36,6 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        SetDemoHint();
-
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -65,6 +60,14 @@ public class AccountController : Controller
             if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
                 return LocalRedirect(model.ReturnUrl);
+            }
+
+            if (await _userManager.IsInRoleAsync(user, AppRoles.QuanTri)
+                && !await _userManager.IsInRoleAsync(user, AppRoles.QuanLyBep)
+                && !await _userManager.IsInRoleAsync(user, AppRoles.TrucBanDonVi)
+                && !await _userManager.IsInRoleAsync(user, AppRoles.ChiHuy))
+            {
+                return RedirectToAction("Index", "System");
             }
 
             return RedirectToAction("Index", "Home");
@@ -100,8 +103,11 @@ public class AccountController : Controller
         return View();
     }
 
-    private void SetDemoHint()
+    private IActionResult RedirectByDefaultLanding()
     {
-        ViewData["ShowDemoAccounts"] = _environment.IsDevelopment();
+        return User.HasPermission(AppPermissions.SystemManage)
+            && !User.HasPermission(AppPermissions.DashboardView)
+            ? RedirectToAction("Index", "System")
+            : RedirectToAction("Index", "Home");
     }
 }

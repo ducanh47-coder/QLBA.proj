@@ -1,0 +1,110 @@
+@model QuickMarkViewModel
+
+@{
+    ViewData["Title"] = "Báo cắt cơm";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Chấm nhanh theo khoảng ngày</span>
+        <h1>Báo cắt cơm</h1>
+        <p>Thay đổi trong buổi sáng chỉ được áp dụng từ bữa trưa của ngày hiện tại.</p>
+    </div>
+</section>
+
+<form asp-action="QuickMark" method="post" class="content-card form-card">
+    <input asp-for="KyChamComId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-grid">
+        <div class="form-span-2">
+            <label asp-for="QuanNhanId" class="form-label"></label>
+            <select asp-for="QuanNhanId" asp-items="Model.PersonnelOptions" class="form-select">
+                <option value="">Chọn quân nhân</option>
+            </select>
+            <span asp-validation-for="QuanNhanId" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="FromDate" class="form-label"></label>
+            <input asp-for="FromDate" class="form-control"
+                   min="@Model.MinDate.ToString("yyyy-MM-dd")"
+                   max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label asp-for="ToDate" class="form-label"></label>
+            <input asp-for="ToDate" class="form-control"
+                   min="@Model.MinDate.ToString("yyyy-MM-dd")"
+                   max="@Model.MaxDate.ToString("yyyy-MM-dd")" />
+        </div>
+    </div>
+
+    <div class="section-divider">
+        <span>Bữa ăn áp dụng</span>
+    </div>
+
+    <div class="meal-choice-grid">
+        <label class="form-check meal-choice">
+            <input asp-for="Breakfast" class="form-check-input" />
+            <span><strong>Sáng</strong><small>20% mức ngày</small></span>
+        </label>
+        <label class="form-check meal-choice">
+            <input asp-for="Lunch" class="form-check-input" />
+            <span><strong>Trưa</strong><small>40% mức ngày</small></span>
+        </label>
+        <label class="form-check meal-choice">
+            <input asp-for="Dinner" class="form-check-input" />
+            <span><strong>Chiều</strong><small>40% mức ngày</small></span>
+        </label>
+    </div>
+
+    <div class="form-grid mt-3">
+        <div>
+            <label asp-for="CoAn" class="form-label">Thao tác</label>
+            <select asp-for="CoAn" class="form-select">
+                <option value="false">Cắt cơm</option>
+                <option value="true">Cho ăn lại</option>
+            </select>
+        </div>
+        <div>
+            <label asp-for="Reason" class="form-label"></label>
+            <input asp-for="Reason" class="form-control" placeholder="Bắt buộc khi cắt cơm" />
+            <span asp-validation-for="Reason" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="section-divider">
+        <span>Thông tin người báo cáo</span>
+    </div>
+
+    <div class="form-grid">
+        <div>
+            <label asp-for="ReporterHoTen" class="form-label"></label>
+            <input asp-for="ReporterHoTen" class="form-control" />
+            <span asp-validation-for="ReporterHoTen" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterCapBac" class="form-label"></label>
+            <input asp-for="ReporterCapBac" class="form-control" />
+            <span asp-validation-for="ReporterCapBac" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterChucVu" class="form-label"></label>
+            <input asp-for="ReporterChucVu" class="form-control" />
+            <span asp-validation-for="ReporterChucVu" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ReporterDonVi" class="form-label"></label>
+            <input asp-for="ReporterDonVi" class="form-control" />
+            <span asp-validation-for="ReporterDonVi" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+        <button class="btn btn-primary" type="submit">Xác nhận cập nhật</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

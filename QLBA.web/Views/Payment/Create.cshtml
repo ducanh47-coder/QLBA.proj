@@ -1,0 +1,60 @@
+@model PaymentCreateViewModel
+
+@{
+    ViewData["Title"] = "Ghi nhận tiền ăn";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Tháng @Model.Month.ToString("00")/@Model.Year</span>
+        <h1>Ghi nhận tiền ăn đầu tháng</h1>
+        <p>@Model.PersonName</p>
+    </div>
+</section>
+
+<form asp-action="Create" method="post" class="content-card form-card">
+    <input asp-for="PersonId" type="hidden" />
+    <input asp-for="PersonName" type="hidden" />
+    <input asp-for="Year" type="hidden" />
+    <input asp-for="Month" type="hidden" />
+    <input asp-for="RequiredAmount" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="payment-required">
+        <span>Số tiền phải đóng</span>
+        <strong>@Model.RequiredAmount.ToString("N0") VNĐ</strong>
+        <small>@DateTime.DaysInMonth(Model.Year, Model.Month) ngày × mức đóng cơ bản</small>
+    </div>
+
+    <div class="form-grid mt-3">
+        <div>
+            <label asp-for="AmountPaid" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="AmountPaid" class="form-control" />
+                <span class="input-group-text">VNĐ</span>
+            </div>
+            <span asp-validation-for="AmountPaid" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="PaymentDate" class="form-label"></label>
+            <input asp-for="PaymentDate" class="form-control" />
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label asp-for="Note" class="form-label"></label>
+        <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-outline-secondary"
+           asp-action="Index"
+           asp-route-year="@Model.Year"
+           asp-route-month="@Model.Month">Hủy</a>
+        <button class="btn btn-primary" type="submit">Xác nhận đã đóng</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

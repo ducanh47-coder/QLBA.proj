@@ -1,0 +1,127 @@
+@model MealMonthGridViewModel
+
+<section class="content-card attendance-grid-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Lưới tháng</span>
+            <h2>Chi tiết chấm ăn và tổng suất</h2>
+            <p class="mb-0">
+                Ô tích là có ăn. Bỏ tích bắt buộc nhập lý do; ô đã khóa không thể sửa.
+            </p>
+        </div>
+        <span class="status-badge">@Model.Persons.Count quân nhân</span>
+    </div>
+
+    @if (Model.Persons.Count == 0)
+    {
+        <div class="empty-inline">
+            <strong>Không có quân nhân trong phạm vi tháng.</strong>
+            <span>Kiểm tra danh sách quân nhân hoặc phạm vi đơn vị.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive attendance-grid-scroll">
+            <table class="table attendance-grid">
+                <thead>
+                    <tr>
+                        <th class="attendance-sticky attendance-person-column">Quân nhân</th>
+                        @foreach (var day in Model.Days)
+                        {
+                            <th colspan="3" class="attendance-day-heading">
+                                <strong>@day.Date.ToString("dd/MM")</strong>
+                                <small>@day.DayName</small>
+                            </th>
+                        }
+                        <th colspan="3" class="attendance-person-total">Tổng cá nhân</th>
+                    </tr>
+                    <tr>
+                        <th class="attendance-sticky attendance-person-column">Đơn vị / họ tên</th>
+                        @foreach (var day in Model.Days)
+                        {
+                            <th class="attendance-meal-heading">S</th>
+                            <th class="attendance-meal-heading">T</th>
+                            <th class="attendance-meal-heading">C</th>
+                        }
+                        <th class="attendance-meal-heading">S</th>
+                        <th class="attendance-meal-heading">T</th>
+                        <th class="attendance-meal-heading">C</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var person in Model.Persons)
+                    {
+                        <tr>
+                            <th class="attendance-sticky attendance-person-column">
+                                <span class="table-subtext">@person.TenDonVi</span>
+                                <strong>@person.HoTen</strong>
+                                <small>@person.MaQuanNhan</small>
+                            </th>
+                            @foreach (var day in Model.Days)
+                            {
+                                @foreach (var meal in new[] { BuoiAn.Sang, BuoiAn.Trua, BuoiAn.Chieu })
+                                {
+                                    var hasCell = person.Cells.TryGetValue(
+                                        (day.Date, meal),
+                                        out var cell);
+                                    <td class="attendance-check-cell">
+                                        @if (hasCell && cell is not null)
+                                        {
+                                            <form method="post" asp-action="UpdateCell"
+                                                  class="meal-check-form">
+                                                <input type="hidden" name="kyChamComId"
+                                                       value="@Model.Month.Id" />
+                                                <input type="hidden" name="quanNhanId"
+                                                       value="@person.QuanNhanId" />
+                                                <input type="hidden" name="ngay"
+                                                       value="@day.Date.ToString("yyyy-MM-dd")" />
+                                                <input type="hidden" name="buoi"
+                                                       value="@((int)meal)" />
+                                                <input type="hidden" name="coAn"
+                                                       value="true" class="meal-coan" />
+                                                <input type="hidden" name="reason"
+                                                       value="@cell.Reason" class="meal-reason" />
+                                                <input type="checkbox"
+                                                       class="form-check-input meal-checkbox"
+                                                       checked="@cell.CoAn"
+                                                       disabled="@(!cell.CanEdit)"
+                                                       data-deadline="@MealSchedule.GetMealDeadline(day.Date, meal).ToString("yyyy-MM-ddTHH:mm:ss")"
+                                                       aria-label="@($"{person.HoTen} {day.Date:dd/MM} {meal}")" />
+                                                @if (!cell.CoAn && !string.IsNullOrWhiteSpace(cell.Reason))
+                                                {
+                                                    <span class="meal-reason-mark"
+                                                          title="@cell.Reason">!</span>
+                                                }
+                                            </form>
+                                        }
+                                    </td>
+                                }
+                            }
+                            <td class="attendance-total-cell">@person.BreakfastTotal</td>
+                            <td class="attendance-total-cell">@person.LunchTotal</td>
+                            <td class="attendance-total-cell">@person.DinnerTotal</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th class="attendance-sticky attendance-person-column">
+                            Tổng suất theo ngày
+                        </th>
+                        @foreach (var day in Model.Days)
+                        {
+                            @foreach (var meal in day.Meals)
+                            {
+                                <th class="attendance-total-cell">@meal.TotalServings</th>
+                            }
+                        }
+                        <th colspan="3" class="attendance-person-total">
+                            @Model.Persons.Sum(x => x.BreakfastTotal
+                                + x.LunchTotal + x.DinnerTotal)
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</section>

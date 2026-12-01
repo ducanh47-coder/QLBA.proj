@@ -1,0 +1,160 @@
+@model MealAttendanceIndexViewModel
+
+@{
+    ViewData["Title"] = "Chấm cơm";
+    var canEdit = User.HasPermission(AppPermissions.AttendanceEdit);
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Chấm cơm theo tháng</span>
+        <h1>Chấm cơm tháng @Model.Month.ToString("00")/@Model.Year</h1>
+        <p>
+            Mỗi quân nhân một hàng, mỗi ngày ba ô S/T/C. Bữa đã qua mốc 06:00,
+            11:00 hoặc 17:30 được khóa tự động.
+        </p>
+    </div>
+    @if (Model.AttendanceMonth is not null && canEdit)
+    {
+        <a class="btn btn-outline-secondary" asp-action="QuickMark"
+           asp-route-id="@Model.AttendanceMonth.Id">Chấm nhanh theo khoảng</a>
+    }
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="inline-filter">
+        <div>
+            <label class="form-label" for="month">Tháng</label>
+            <select class="form-select" id="month" name="month">
+                @for (var value = 1; value <= 12; value++)
+                {
+                    <option value="@value" selected="@(value == Model.Month)">
+                        Tháng @value
+                    </option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="year">Năm</label>
+            <input class="form-control" id="year" name="year" type="number"
+                   value="@Model.Year" min="2000" max="2200" />
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Mở tháng</button>
+    </form>
+</section>
+
+@if (Model.AttendanceMonth is null)
+{
+    <section class="content-card empty-state">
+        <span class="status-badge status-badge-muted">Chưa khởi tạo</span>
+        <h2>Tháng @Model.Month.ToString("00")/@Model.Year chưa có dữ liệu chấm cơm</h2>
+        <p>
+            Hệ thống sẽ tạo đủ ba bữa cho toàn bộ quân nhân đang hoạt động.
+            Quân nhân không ăn được cắt thủ công sau khi tạo tháng.
+        </p>
+        @if (Model.CanInitialize)
+        {
+            <form asp-action="Initialize" method="post">
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="month" value="@Model.Month" />
+                <button class="btn btn-primary" type="submit">Tạo tháng chấm cơm</button>
+            </form>
+        }
+    </section>
+}
+else if (Model.Grid is not null)
+{
+    <partial name="_MonthGrid" model="Model.Grid" />
+}
+
+<div class="modal fade" id="mealReasonModal" tabindex="-1"
+     aria-labelledby="mealReasonTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="mealReasonTitle">Lý do không ăn</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="mealReasonInput">Ghi chú bắt buộc</label>
+                <textarea class="form-control" id="mealReasonInput" rows="3"
+                          maxlength="300" placeholder="Ví dụ: Đi công tác, vắng mặt..."></textarea>
+                <div class="invalid-feedback d-block" id="mealReasonError" hidden>
+                    Vui lòng nhập lý do.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary"
+                        id="mealReasonConfirm">Xác nhận không ăn</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            let activeForm = null;
+            let activeCheckbox = null;
+            const modalElement = document.getElementById("mealReasonModal");
+            const modal = new bootstrap.Modal(modalElement);
+            const reasonInput = document.getElementById("mealReasonInput");
+            const reasonError = document.getElementById("mealReasonError");
+
+            document.querySelectorAll(".meal-check-form").forEach((form) => {
+                const checkbox = form.querySelector(".meal-checkbox");
+                checkbox.addEventListener("change", () => {
+                    if (checkbox.checked) {
+                        form.querySelector(".meal-coan").value = "true";
+                        form.querySelector(".meal-reason").value = "";
+                        form.requestSubmit();
+                        return;
+                    }
+
+                    activeForm = form;
+                    activeCheckbox = checkbox;
+                    reasonInput.value = form.querySelector(".meal-reason").value || "";
+                    reasonError.hidden = true;
+                    modal.show();
+                });
+            });
+
+            modalElement.addEventListener("hidden.bs.modal", () => {
+                if (activeCheckbox && !activeCheckbox.checked && activeForm) {
+                    activeCheckbox.checked = true;
+                }
+                activeForm = null;
+                activeCheckbox = null;
+            });
+
+            document.getElementById("mealReasonConfirm").addEventListener("click", () => {
+                const reason = reasonInput.value.trim();
+                if (!reason) {
+                    reasonError.hidden = false;
+                    reasonInput.focus();
+                    return;
+                }
+
+                activeForm.querySelector(".meal-coan").value = "false";
+                activeForm.querySelector(".meal-reason").value = reason;
+                modal.hide();
+                activeForm.requestSubmit();
+            });
+
+            const lockExpiredMeals = () => {
+                const now = Date.now();
+                document.querySelectorAll(".meal-checkbox[data-deadline]").forEach((checkbox) => {
+                    if (!checkbox.disabled && now >= new Date(checkbox.dataset.deadline).getTime()) {
+                        checkbox.disabled = true;
+                        checkbox.closest("form")?.classList.add("meal-cell-locked");
+                    }
+                });
+            };
+            lockExpiredMeals();
+            window.setInterval(lockExpiredMeals, 30000);
+        })();
+    </script>
+}

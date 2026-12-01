@@ -1,0 +1,103 @@
+@model CouncilPriceEditViewModel
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Thêm văn bản giá" : "Cập nhật văn bản giá";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Giá và chi phí</span>
+        <h1>@ViewData["Title"]</h1>
+        <p>Nhập đúng số văn bản và ngày hiệu lực do cấp trên ban hành.</p>
+    </div>
+</section>
+
+<section class="content-card">
+    <form method="post">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="SourceDocumentId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (Model.SourceDocumentId > 0)
+        {
+            <div class="alert alert-info">
+                Đang tạo văn bản mới từ dữ liệu của văn bản nguồn. Hãy kiểm tra
+                số văn bản và ngày hiệu lực trước khi lưu.
+            </div>
+        }
+        <div class="form-grid">
+            <div>
+                <label asp-for="SoVanBan" class="form-label"></label>
+                <input asp-for="SoVanBan" class="form-control" />
+                <span asp-validation-for="SoVanBan" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="CoQuanBanHanh" class="form-label"></label>
+                <input asp-for="CoQuanBanHanh" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="NgayBanHanh" class="form-label"></label>
+                <input asp-for="NgayBanHanh" class="form-control" type="date" />
+            </div>
+            <div>
+                <label asp-for="NgayHieuLuc" class="form-label"></label>
+                <input asp-for="NgayHieuLuc" class="form-control" type="date" />
+            </div>
+            <div class="form-span-2">
+                <label asp-for="TieuDe" class="form-label"></label>
+                <input asp-for="TieuDe" class="form-control" />
+            </div>
+            <div class="form-span-2">
+                <label asp-for="GhiChu" class="form-label"></label>
+                <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+        <label class="form-check mt-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <span class="form-check-label">Đang áp dụng</span>
+        </label>
+
+        <div class="content-card-header mt-4">
+            <div>
+                <h2>Bảng giá chi tiết</h2>
+                <p>Đơn giá VNĐ theo đúng đơn vị tính của nguyên liệu.</p>
+            </div>
+        </div>
+        <span asp-validation-for="Lines" class="text-danger"></span>
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Nguyên liệu</th>
+                        <th>Đơn vị</th>
+                        <th style="width: 220px">Đơn giá</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Lines.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <input asp-for="Lines[i].NguyenLieuId" type="hidden" />
+                                <input asp-for="Lines[i].TenNguyenLieu" type="hidden" />
+                                <strong>@Model.Lines[i].TenNguyenLieu</strong>
+                            </td>
+                            <td>
+                                <input asp-for="Lines[i].TenDonViTinh" type="hidden" />
+                                @Model.Lines[i].TenDonViTinh
+                            </td>
+                            <td>
+                                <input asp-for="Lines[i].DonGia" class="form-control"
+                                       type="number" min="0" step="1" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Lưu văn bản giá</button>
+        </div>
+    </form>
+</section>

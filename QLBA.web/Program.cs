@@ -1,9 +1,16 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QLBA.web.Data;
 using QLBA.web.Models;
 using QLBA.web.Services;
+
+var vietnameseCulture = CultureInfo.GetCultureInfo("vi-VN");
+CultureInfo.DefaultThreadCurrentCulture = vietnameseCulture;
+CultureInfo.DefaultThreadCurrentUICulture = vietnameseCulture;
+CultureInfo.CurrentCulture = vietnameseCulture;
+CultureInfo.CurrentUICulture = vietnameseCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +19,25 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddScoped<MealAttendanceService>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<DashboardReportService>();
+builder.Services.AddScoped<InventoryReportService>();
+builder.Services.AddScoped<PriceResolutionService>();
+builder.Services.AddScoped<CouncilPriceCopyService>();
+builder.Services.AddScoped<InventoryService>();
+builder.Services.AddScoped<InventoryCostService>();
+builder.Services.AddScoped<InventoryExpenseService>();
+builder.Services.AddScoped<StockCountService>();
+builder.Services.AddScoped<PurchasePlanCalculator>();
+builder.Services.AddScoped<WeeklyMenuService>();
+builder.Services.AddScoped<PurchasePlanService>();
+builder.Services.AddScoped<StockPurchaseRecommendationService>();
+builder.Services.AddScoped<PermissionService>();
+builder.Services.AddScoped<PersonnelCodeService>();
+builder.Services.AddScoped<StockSuggestionService>();
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -41,24 +67,22 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
 
-    options.AddPolicy(AppPolicies.CanManageData, policy => policy
-        .RequireRole(AppRoles.QuanTri, AppRoles.QuanLyBep));
-
-    options.AddPolicy(AppPolicies.CanSubmitReports, policy => policy
-        .RequireRole(AppRoles.QuanTri, AppRoles.QuanLyBep, AppRoles.TrucBanDonVi));
-
-    options.AddPolicy(AppPolicies.CanViewReports, policy => policy
-        .RequireRole(
-            AppRoles.QuanTri,
-            AppRoles.QuanLyBep,
-            AppRoles.TrucBanDonVi,
-            AppRoles.ChiHuy));
+    foreach (var permission in AppPermissions.Definitions)
+    {
+        options.AddPolicy(permission.Code, policy => policy
+            .RequireClaim(AppClaimTypes.Permission, permission.Code));
+    }
 });
 
 builder.Services.AddControllersWithViews();

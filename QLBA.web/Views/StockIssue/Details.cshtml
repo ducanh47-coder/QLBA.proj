@@ -1,0 +1,61 @@
+@model PhieuXuatKho
+
+@{
+    ViewData["Title"] = $"Phiếu xuất {Model.SoPhieu}";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Chứng từ kho</span>
+        <h1>Phiếu xuất kho @Model.SoPhieu</h1>
+        <p>Ngày xuất @Model.NgayXuat.ToString("dd/MM/yyyy") · @Model.MucDich</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-outline-secondary" type="button" onclick="window.print()">In phiếu</button>
+        @if (Model.TrangThai != TrangThaiChungTu.DaKhoa)
+        {
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit">Xác nhận xuất kho</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="document-meta">
+        <div><span>Người nhận</span><strong>@Model.NguoiNhan</strong></div>
+        <div><span>Kho</span><strong>@Model.Kho?.TenKho</strong></div>
+        <div><span>Mục đích</span><strong>@Model.MucDich</strong></div>
+        <div><span>Trạng thái</span><strong>@(Model.TrangThai == TrangThaiChungTu.DaKhoa ? "Đã xuất kho" : "Lưu nháp")</strong></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle">
+            <thead>
+                <tr>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Số lượng</th>
+                    <th class="text-end">Giá vốn</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.ChiTiets)
+                {
+                    <tr>
+                        <td>@line.NguyenLieu?.TenNguyenLieu</td>
+                        <td class="text-end">@line.SoLuong.ToString("N3") @line.NguyenLieu?.DonViTinh?.TenDonViTinh</td>
+                        <td class="text-end">@line.DonGiaVon.ToString("N0")</td>
+                        <td class="text-end">@line.ThanhTien.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Tổng giá trị xuất</th>
+                    <th class="text-end">@Model.TongTien.ToString("N0") VNĐ</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" asp-action="Index">Danh sách phiếu xuất</a>
+</section>

@@ -6,58 +6,174 @@
 
 <section class="page-heading">
     <div>
-        <span class="app-eyebrow">Nền tảng hệ thống</span>
+        <span class="app-eyebrow">Tổng quan nghiệp vụ</span>
         <h1>Chào mừng đến phần mềm quản lý bếp ăn</h1>
         <p>
-            Hệ thống đã có đăng nhập, phân quyền theo vai trò, phạm vi đơn vị
-            và kết nối cơ sở dữ liệu SQL Server.
+            Theo dõi quân nhân, chấm cơm, thanh toán không ăn và báo cáo quân số
+            theo đúng phạm vi đơn vị.
         </p>
     </div>
 </section>
 
-<section class="stats-grid" aria-label="Thống kê nền tảng">
+<section class="stats-grid dashboard-stats" aria-label="Thống kê nghiệp vụ">
     <article class="stat-card">
-        <span>Tài khoản</span>
-        <strong>@Model.UserCount</strong>
-        <small>@Model.ActiveUserCount đang hoạt động</small>
+        <span>Quân nhân</span>
+        <strong>@Model.PersonnelCount</strong>
+        <small>Đang hoạt động trong hệ thống</small>
     </article>
     <article class="stat-card">
         <span>Đơn vị</span>
         <strong>@Model.UnitCount</strong>
-        <small>Đã khởi tạo dữ liệu nền</small>
+        <small>Phạm vi quản lý dữ liệu</small>
     </article>
     <article class="stat-card">
-        <span>Vai trò</span>
-        <strong>@Model.RoleCount</strong>
-        <small>Quản trị, bếp, trực ban, chỉ huy</small>
+        <span>Đóng tiền ăn</span>
+        <strong>@Model.PayerCount</strong>
+        <small>Quân nhân thuộc đối tượng đóng</small>
+    </article>
+    <article class="stat-card">
+        <span>Kỳ chấm cơm</span>
+        <strong>@Model.AttendanceMonthCount</strong>
+        <small>Tháng đã khởi tạo dữ liệu</small>
     </article>
 </section>
 
 <section class="content-card">
     <div class="content-card-header">
         <div>
-            <span class="app-eyebrow">Sẵn sàng phát triển</span>
-            <h2>Trạng thái nền tảng</h2>
+            <span class="app-eyebrow">Bảy ngày gần nhất</span>
+            <h2>Nhịp quân số và suất ăn</h2>
+            <p class="mb-0">
+                Ngày chưa có báo cáo vẫn được giữ trong chuỗi để không làm sai
+                khoảng thời gian theo dõi.
+            </p>
+        </div>
+        @{
+            var latest = Model.SevenDayTrend.LastOrDefault();
+            var trendClass = latest?.ChangeFromPreviousDay > 0
+                ? "trend-positive"
+                : latest?.ChangeFromPreviousDay < 0
+                    ? "trend-negative"
+                    : "trend-flat";
+        }
+        <span class="status-badge @trendClass">
+            Hôm nay @((latest?.ChangeFromPreviousDay ?? 0).ToString("+0;-0;0"))
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th class="text-end">Quân số</th>
+                    <th class="text-end">Suất sáng</th>
+                    <th class="text-end">Suất trưa</th>
+                    <th class="text-end">Suất chiều</th>
+                    <th class="text-end">Thay đổi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.SevenDayTrend.Count; i++)
+                {
+                    var day = Model.SevenDayTrend[i];
+                    var changeClass = day.ChangeFromPreviousDay > 0
+                        ? "trend-positive"
+                        : day.ChangeFromPreviousDay < 0
+                            ? "trend-negative"
+                            : "trend-flat";
+
+                    <tr>
+                        <td data-label="Ngày">
+                            <strong>@day.Date.ToString("dd/MM/yyyy")</strong>
+                            @if (i == Model.SevenDayTrend.Count - 1)
+                            {
+                                <small class="d-block text-muted">Hôm nay</small>
+                            }
+                        </td>
+                        <td class="text-end" data-label="Quân số">@day.PersonnelCount.ToString("N0")</td>
+                        <td class="text-end" data-label="Suất sáng">@day.BreakfastServings.ToString("N0")</td>
+                        <td class="text-end" data-label="Suất trưa">@day.LunchServings.ToString("N0")</td>
+                        <td class="text-end" data-label="Suất chiều">@day.DinnerServings.ToString("N0")</td>
+                        <td class="text-end" data-label="Thay đổi">
+                            <span class="trend-change @changeClass">
+                                @day.ChangeFromPreviousDay.ToString("+0;-0;0")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Biểu đồ 7 ngày</span>
+            <h2>Suất ăn theo ngày</h2>
+            <p class="mb-0">Sáng, trưa và chiều được biểu diễn theo tỷ lệ suất ăn.</p>
+        </div>
+    </div>
+    @{
+        var chartMax = Math.Max(
+            1,
+            Model.SevenDayTrend.Max(x => Math.Max(
+                x.BreakfastServings,
+                Math.Max(x.LunchServings, x.DinnerServings))));
+    }
+    <div class="dashboard-chart" role="img"
+         aria-label="Biểu đồ cột suất ăn sáng, trưa, chiều trong bảy ngày gần nhất">
+        @foreach (var day in Model.SevenDayTrend)
+        {
+            <div class="dashboard-chart-day">
+                <div class="dashboard-chart-bars">
+                    <span class="chart-bar chart-breakfast"
+                          style="height:@Math.Max(2, day.BreakfastServings * 100 / chartMax)%"
+                          title="Sáng: @day.BreakfastServings suất"></span>
+                    <span class="chart-bar chart-lunch"
+                          style="height:@Math.Max(2, day.LunchServings * 100 / chartMax)%"
+                          title="Trưa: @day.LunchServings suất"></span>
+                    <span class="chart-bar chart-dinner"
+                          style="height:@Math.Max(2, day.DinnerServings * 100 / chartMax)%"
+                          title="Chiều: @day.DinnerServings suất"></span>
+                </div>
+                <strong>@day.Date.ToString("dd/MM")</strong>
+            </div>
+        }
+    </div>
+    <div class="chart-legend" aria-hidden="true">
+        <span><i class="chart-breakfast"></i>Sáng</span>
+        <span><i class="chart-lunch"></i>Trưa</span>
+        <span><i class="chart-dinner"></i>Chiều</span>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Nghiệp vụ đang vận hành</span>
+            <h2>Trạng thái nghiệp vụ</h2>
         </div>
         <span class="status-badge">Đã cấu hình</span>
     </div>
 
     <div class="foundation-list">
         <div>
-            <strong>ASP.NET Core MVC</strong>
-            <span>Solution và layout dùng chung đã hoạt động.</span>
+            <strong>Quân nhân và tiêu chuẩn ăn</strong>
+            <span>Quản lý thành phần ăn, mức hưởng và nguồn tiền.</span>
         </div>
         <div>
-            <strong>SQL Server + EF Core</strong>
-            <span>Database được tạo và cập nhật bằng migration.</span>
+            <strong>Chấm cơm tháng</strong>
+            <span>Khởi tạo đủ ba bữa, cắt cơm theo khoảng ngày và lưu lý do.</span>
         </div>
         <div>
-            <strong>Identity</strong>
-            <span>Đăng nhập, đăng xuất, khóa đăng nhập sai và mật khẩu băm.</span>
+            <strong>Thanh toán không ăn</strong>
+            <span>Tính đóng đầu tháng và hoàn trả theo đợt cắt cơm.</span>
         </div>
         <div>
-            <strong>Phân quyền theo đơn vị</strong>
-            <span>Role xác định chức năng; DonViId giới hạn phạm vi dữ liệu.</span>
+            <strong>Báo cáo quân số</strong>
+            <span>Tổng hợp ngày, tuần, tháng và thành phần ăn.</span>
         </div>
     </div>
 </section>

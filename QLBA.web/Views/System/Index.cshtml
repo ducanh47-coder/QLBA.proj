@@ -1,26 +1,198 @@
-@model SystemInfoViewModel
+@model SystemAdminViewModel
 
 @{
-    ViewData["Title"] = "Cấu hình nền tảng";
+    ViewData["Title"] = "Cấu hình hệ thống";
 }
 
 <section class="page-heading">
     <div>
-        <span class="app-eyebrow">Quản trị</span>
-        <h1>Cấu hình nền tảng</h1>
-        <p>Trang kiểm tra role, đơn vị và kết nối dữ liệu dành cho quản trị viên và quản lý bếp.</p>
+        <span class="app-eyebrow">Quản trị hệ thống</span>
+        <h1>Cấu hình hệ thống</h1>
+        <p>
+            Quản lý tài khoản, nhóm quyền và đơn vị. Nhóm này không sở hữu dữ liệu
+            nghiệp vụ bếp ăn.
+        </p>
     </div>
-    <span class="status-badge">@Model.UserCount tài khoản</span>
+    <span class="status-badge">@Model.Users.Count tài khoản</span>
 </section>
 
 <div class="admin-grid">
     <section class="content-card">
         <div class="content-card-header">
             <div>
-                <span class="app-eyebrow">Phạm vi dữ liệu</span>
-                <h2>Đơn vị</h2>
+                <span class="app-eyebrow">Tài khoản</span>
+                <h2>Tạo tài khoản</h2>
             </div>
         </div>
+        <form asp-action="CreateUser" method="post" class="form-card">
+            <div class="form-grid">
+                <div>
+                    <label class="form-label" for="newUserName">Tên đăng nhập</label>
+                    <input class="form-control" id="newUserName" name="UserName"
+                           type="email" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newHoTen">Họ và tên</label>
+                    <input class="form-control" id="newHoTen" name="HoTen" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newCapBac">Cấp bậc</label>
+                    <input class="form-control" id="newCapBac" name="CapBac" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newChucVu">Chức vụ</label>
+                    <input class="form-control" id="newChucVu" name="ChucVu" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newRole">Nhóm tài khoản</label>
+                    <select class="form-select" id="newRole" name="RoleName">
+                        @foreach (var role in Model.Roles)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="newDonVi">Đơn vị</label>
+                    <select class="form-select" id="newDonVi" name="DonViId">
+                        <option value="">Không gán</option>
+                        @foreach (var unit in Model.Units.Where(x => x.IsActive))
+                        {
+                            <option value="@unit.Id">@unit.TenDonVi</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-span-2">
+                    <label class="form-label" for="newPassword">Mật khẩu ban đầu</label>
+                    <input class="form-control" id="newPassword" name="Password"
+                           type="password" minlength="8" required />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="content-card">
+        <div class="content-card-header">
+            <div>
+                <span class="app-eyebrow">Phạm vi dữ liệu</span>
+                <h2>Tạo đơn vị</h2>
+            </div>
+        </div>
+        <form asp-action="CreateUnit" method="post" class="form-card">
+            <div class="form-grid">
+                <div>
+                    <label class="form-label" for="newUnitCode">Mã đơn vị</label>
+                    <input class="form-control" id="newUnitCode" name="MaDonVi" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newUnitName">Tên đơn vị</label>
+                    <input class="form-control" id="newUnitName" name="TenDonVi" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newUnitLevel">Cấp đơn vị</label>
+                    <input class="form-control" id="newUnitLevel" name="CapDonVi" required />
+                </div>
+                <div>
+                    <label class="form-label" for="newUnitOrder">Thứ tự</label>
+                    <input class="form-control" id="newUnitOrder" name="ThuTu"
+                           type="number" min="0" value="100" />
+                </div>
+            </div>
+            <input type="hidden" name="IsActive" value="true" />
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Tạo đơn vị</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Kiểm soát truy cập</span>
+            <h2>Ma trận quyền theo nhóm tài khoản</h2>
+            <p class="mb-0">Bỏ chọn để ẩn chức năng khỏi menu và chặn truy cập.</p>
+        </div>
+    </div>
+    <form asp-action="UpdatePermissions" method="post">
+        <div class="table-responsive permission-table-wrap">
+            <table class="table app-table align-middle permission-table">
+                <thead>
+                    <tr>
+                        <th>Chức năng</th>
+                        @foreach (var role in Model.Roles)
+                        {
+                            <th class="text-center">@role</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var permissionGroup in Model.Permissions.GroupBy(x => x.Group))
+                    {
+                        <tr class="permission-group-row">
+                            <th colspan="@(Model.Roles.Count + 1)">@permissionGroup.Key</th>
+                        </tr>
+                        @foreach (var permission in permissionGroup.OrderBy(x => x.Order))
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@permission.Name</strong>
+                                    <small class="d-block text-muted">@permission.Code</small>
+                                </td>
+                                @foreach (var role in Model.Roles)
+                                {
+                                    var isEnabled =
+                                        Model.EnabledPermissions.GetValueOrDefault(role)
+                                        ?.Contains(permission.Code) == true;
+                                    <td class="text-center">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="enabledPermissions"
+                                               value="@($"{role}|{permission.Code}")"
+                                               checked="@isEnabled"
+                                               disabled="@(permission.Code == AppPermissions.SystemManage && role != AppRoles.QuanTri)" />
+                                        @if (permission.Code == AppPermissions.SystemManage
+                                            && role == AppRoles.QuanTri)
+                                        {
+                                            <input type="hidden"
+                                                   name="enabledPermissions"
+                                                   value="@($"{role}|{permission.Code}")" />
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Lưu phân quyền</button>
+        </div>
+    </form>
+</section>
+
+<div class="admin-grid">
+    <section class="content-card">
+        <div class="content-card-header"><h2>Tài khoản hiện có</h2></div>
+        <div class="data-list">
+            @foreach (var row in Model.Users)
+            {
+                <div class="data-list-row">
+                    <div>
+                        <strong>@row.User.HoTen</strong>
+                        <span>@row.User.UserName · @string.Join(", ", row.Roles)</span>
+                    </div>
+                    <code>@(row.User.DonVi?.MaDonVi ?? "Toàn hệ thống")</code>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="content-card">
+        <div class="content-card-header"><h2>Đơn vị hiện có</h2></div>
         <div class="data-list">
             @foreach (var unit in Model.Units)
             {
@@ -30,24 +202,6 @@
                         <span>@unit.CapDonVi</span>
                     </div>
                     <code>@unit.MaDonVi</code>
-                </div>
-            }
-        </div>
-    </section>
-
-    <section class="content-card">
-        <div class="content-card-header">
-            <div>
-                <span class="app-eyebrow">Kiểm soát truy cập</span>
-                <h2>Vai trò</h2>
-            </div>
-        </div>
-        <div class="data-list">
-            @foreach (var role in Model.Roles)
-            {
-                <div class="data-list-row">
-                    <strong>@role</strong>
-                    <span class="status-badge">Identity role</span>
                 </div>
             }
         </div>
