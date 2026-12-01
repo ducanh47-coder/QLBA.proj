@@ -6,6 +6,15 @@
 # dotenv files
 .env
 
+# Local databases, backups, and handoff packages
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.zip
+handoff/
+database-backups/
+
 # User-specific files
 *.rsuser
 *.suo
