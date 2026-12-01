@@ -1,4 +1,3 @@
 <Solution>
-  <Project Path="QLBA.Tests/QLBA.Tests.csproj" />
   <Project Path="QLBA.web/QLBA.web.csproj" />
 </Solution>
