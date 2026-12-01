@@ -1,0 +1,89 @@
+@model PurchasePlanIndexViewModel
+
+@{
+    ViewData["Title"] = "Dự chi và bảng kê mua hàng";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Dự chi tuần</span>
+        <h1>Bảng kê mua hàng</h1>
+        <p>
+            Nhu cầu lấy từ thực đơn và số suất ăn thực tế; nếu chưa chấm thì dùng
+            số suất dự kiến, sau đó đối chiếu tồn kho hiện tại.
+        </p>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Tuần</th>
+                    <th>Thực đơn</th>
+                    <th>Dự chi</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var week in Model.Weeks)
+                {
+                    <tr>
+                        <td data-label="Tuần">
+                            <strong>@week.TuNgay.ToString("dd/MM") - @week.DenNgay.ToString("dd/MM/yyyy")</strong>
+                        </td>
+                        <td data-label="Thực đơn">
+                            <span class="status-badge @(week.MenuStatus == TrangThaiThucDon.DaKhoa ? "status-badge-success" : "status-badge-muted")">
+                                @(week.MenuStatus == TrangThaiThucDon.DaKhoa ? "Đã khóa" : "Đang lập")
+                            </span>
+                        </td>
+                        <td data-label="Dự chi">
+                            @if (week.PlanId.HasValue)
+                            {
+                                <span class="status-badge @(week.PlanStatus == TrangThaiDuChi.DaKhoa ? "status-badge-success" : "status-badge-muted")">
+                                    @(week.PlanStatus == TrangThaiDuChi.DaKhoa ? "Đã khóa" : "Đang lập")
+                                </span>
+                                @if (week.MissingPrice)
+                                {
+                                    <span class="status-badge status-badge-warning">Thiếu giá</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa tạo</span>
+                            }
+                        </td>
+                        <td class="text-end" data-label="Tổng tiền">
+                            @week.TotalAmount.ToString("N0") VNĐ
+                        </td>
+                        <td class="text-end">
+                            @if (week.PlanId.HasValue)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-action="Details" asp-route-id="@week.PlanId">Xem bảng kê</a>
+                                @if (week.PlanStatus != TrangThaiDuChi.DaKhoa)
+                                {
+                                    <form asp-action="Generate" method="post" class="d-inline">
+                                        <input type="hidden" name="weekId" value="@week.WeekId" />
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">
+                                            Tạo lại
+                                        </button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <form asp-action="Generate" method="post" class="d-inline">
+                                    <input type="hidden" name="weekId" value="@week.WeekId" />
+                                    <button class="btn btn-sm btn-primary" type="submit">Tạo bảng kê</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

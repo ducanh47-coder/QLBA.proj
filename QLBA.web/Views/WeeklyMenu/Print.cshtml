@@ -1,0 +1,55 @@
+@model ThucDonTuan
+
+@{
+    ViewData["Title"] = "In thực đơn tuần";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Thực đơn tuần</span>
+        <h1>@Model.TenTuan</h1>
+        <p>@Model.TuNgay.ToString("dd/MM/yyyy") - @Model.DenNgay.ToString("dd/MM/yyyy")</p>
+    </div>
+    <button class="btn btn-outline-secondary" type="button" onclick="window.print()">In thực đơn</button>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table menu-print-table">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Sáng</th>
+                    <th>Trưa</th>
+                    <th>Chiều</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var day in Model.Ngays.OrderBy(x => x.Ngay))
+                {
+                    <tr>
+                        <td>
+                            <strong>@day.Ngay.ToString("dd/MM")</strong>
+                            @if (day.LaNgayLe)
+                            {
+                                <small class="d-block text-muted">
+                                    @day.TenNgayLe · @day.MucTienNgay?.ToString("N0") VNĐ/người
+                                </small>
+                            }
+                        </td>
+                        @foreach (var meal in day.Buois.OrderBy(x => x.Buoi))
+                        {
+                            <td>
+                                @string.Join(", ", meal.MonAns
+                                    .OrderBy(x => x.ThuTu)
+                                    .Select(x => x.MonAn?.TenMonAn))
+                                <small class="d-block text-muted">@meal.SoSuatDuKien.ToString("N0") suất</small>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" asp-action="Edit" asp-route-id="@Model.Id">Quay lại</a>
+</section>

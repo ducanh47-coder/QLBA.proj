@@ -1,0 +1,84 @@
+@model WeeklyMenuIndexViewModel
+
+@{
+    ViewData["Title"] = "Thực đơn tuần";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh sách thực đơn</span>
+        <h1>Thực đơn tuần</h1>
+        <p>Mỗi tuần được mở theo tháng và năm, sau đó thiết kế món cho từng ngày.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Tạo thực đơn tuần</a>
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="inline-filter">
+        <div>
+            <label class="form-label" for="month">Tháng</label>
+            <select class="form-select" id="month" name="month">
+                @for (var value = 1; value <= 12; value++)
+                {
+                    <option value="@value" selected="@(value == Model.Month)">Tháng @value</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="year">Năm</label>
+            <input class="form-control" id="year" name="year" type="number"
+                   min="2000" max="2200" value="@Model.Year" />
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Lọc thực đơn</button>
+    </form>
+</section>
+
+<section class="content-card">
+    @if (Model.Weeks.Count == 0)
+    {
+        <div class="empty-inline">
+            <strong>Chưa có thực đơn trong tháng @Model.Month.ToString("00")/@Model.Year.</strong>
+            <span>Tạo thực đơn tuần mới hoặc chọn tháng khác.</span>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mobile-stack-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tuần</th>
+                        <th>Khoảng ngày</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var index = 0; }
+                    @foreach (var week in Model.Weeks)
+                    {
+                        index++;
+                        <tr>
+                            <td data-label="STT">@index</td>
+                            <td data-label="Tuần"><strong>@week.TenTuan</strong></td>
+                            <td data-label="Khoảng ngày">
+                                @week.TuNgay.ToString("dd/MM/yyyy") -
+                                @week.DenNgay.ToString("dd/MM/yyyy")
+                            </td>
+                            <td data-label="Trạng thái">
+                                <span class="status-badge @(week.TrangThai == TrangThaiThucDon.DaKhoa ? "status-badge-success" : "status-badge-muted")">
+                                    @(week.TrangThai == TrangThaiThucDon.DaKhoa ? "Đã khóa" : "Đang lập")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-action="Edit" asp-route-id="@week.Id">Mở thực đơn</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

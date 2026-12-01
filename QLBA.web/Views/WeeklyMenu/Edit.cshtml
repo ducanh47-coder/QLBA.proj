@@ -1,0 +1,170 @@
+@model WeeklyMenuEditViewModel
+
+@{
+    ViewData["Title"] = "Thiết kế thực đơn tuần";
+    var isLocked = Model.TrangThai == TrangThaiThucDon.DaKhoa;
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Thực đơn tuần</span>
+        <h1>@Model.TuNgay.ToString("dd/MM") - @Model.DenNgay.ToString("dd/MM/yyyy")</h1>
+        <p>
+            Mỗi ngày có cột thứ/ngày bên trái và ba buổi S/T/C xếp dọc.
+            Hệ thống đã gợi ý cơm tẻ và các nhóm món theo yêu cầu.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" asp-action="Print" asp-route-id="@Model.Id">
+            In thực đơn
+        </a>
+        @if (!isLocked)
+        {
+            <form asp-action="Lock" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit">Khóa thực đơn</button>
+            </form>
+        }
+    </div>
+</section>
+
+@if (isLocked)
+{
+    <div class="alert alert-success">Thực đơn đã khóa và không thể sửa.</div>
+}
+
+<form method="post" id="weeklyMenuForm">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @for (var dayIndex = 0; dayIndex < Model.Days.Count; dayIndex++)
+    {
+        var day = Model.Days[dayIndex];
+        <section class="content-card menu-day-section">
+            <input asp-for="Days[dayIndex].Ngay" type="hidden" />
+            <div class="menu-day-grid">
+                <div class="menu-day-date">
+                    <span class="app-eyebrow">@day.Thu</span>
+                    <strong>@day.Ngay.ToString("dd")</strong>
+                    <span>tháng @day.Ngay.Month</span>
+                </div>
+                <div class="menu-day-meals">
+                    <div class="menu-day-flags">
+                        <label class="form-check">
+                            <input asp-for="Days[dayIndex].LaNgayLe"
+                                   class="form-check-input" disabled="@isLocked" />
+                            <span class="form-check-label">Ngày lễ</span>
+                        </label>
+                        <input asp-for="Days[dayIndex].TenNgayLe"
+                               class="form-control form-control-sm"
+                               placeholder="Tên ngày lễ" disabled="@isLocked" />
+                        <input asp-for="Days[dayIndex].MucTienNgay"
+                               class="form-control form-control-sm" type="number"
+                               min="0" step="1000" placeholder="Mức tiền / người"
+                               disabled="@isLocked" />
+                    </div>
+
+                    @for (var mealIndex = 0; mealIndex < day.Meals.Count; mealIndex++)
+                    {
+                        var meal = day.Meals[mealIndex];
+                        var selectedIds = meal.SelectedDishIds.Count > 0
+                            ? meal.SelectedDishIds
+                            : new List<int> { 0 };
+                        <div class="menu-meal-row" data-day="@dayIndex" data-meal="@mealIndex">
+                            <input asp-for="Days[dayIndex].Meals[mealIndex].Buoi" type="hidden" />
+                            <div class="menu-meal-label">
+                                <strong>@meal.TenBuoi</strong>
+                                <label asp-for="Days[dayIndex].Meals[mealIndex].SoSuatDuKien"
+                                       class="form-label">Số suất</label>
+                                <input asp-for="Days[dayIndex].Meals[mealIndex].SoSuatDuKien"
+                                       class="form-control form-control-sm" type="number"
+                                       min="0" step="1" disabled="@isLocked" />
+                            </div>
+                            <div class="menu-dish-rows">
+                                @for (var dishIndex = 0; dishIndex < selectedIds.Count; dishIndex++)
+                                {
+                                    <div class="menu-dish-row">
+                                        <select name="Days[@dayIndex].Meals[@mealIndex].SelectedDishIds"
+                                                class="form-select" disabled="@isLocked">
+                                            <option value="0">Chọn món ăn</option>
+                                            @foreach (var option in Model.DishOptions)
+                                            {
+                                                <option value="@option.Value"
+                                                        selected="@(option.Value == selectedIds[dishIndex].ToString())">
+                                                    @option.Text
+                                                </option>
+                                            }
+                                        </select>
+                                        @if (!isLocked)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-danger menu-remove-row"
+                                                    aria-label="Xóa dòng món">−</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            @if (!isLocked)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary menu-add-row">
+                                    + Thêm dòng
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    @if (!isLocked)
+    {
+        <div class="form-actions sticky-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Lưu thực đơn tuần</button>
+        </div>
+    }
+</form>
+
+<template id="dishRowTemplate">
+    <div class="menu-dish-row">
+        <select class="form-select">
+            <option value="0">Chọn món ăn</option>
+            @foreach (var option in Model.DishOptions)
+            {
+                <option value="@option.Value">@option.Text</option>
+            }
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-danger menu-remove-row"
+                aria-label="Xóa dòng món">−</button>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        (() => {
+            const template = document.getElementById("dishRowTemplate");
+
+            document.addEventListener("click", (event) => {
+                const addButton = event.target.closest(".menu-add-row");
+                if (addButton) {
+                    const meal = addButton.closest(".menu-meal-row");
+                    const row = template.content.firstElementChild.cloneNode(true);
+                    const select = row.querySelector("select");
+                    select.name = `Days[${meal.dataset.day}].Meals[${meal.dataset.meal}].SelectedDishIds`;
+                    meal.querySelector(".menu-dish-rows").append(row);
+                    select.focus();
+                    return;
+                }
+
+                const removeButton = event.target.closest(".menu-remove-row");
+                if (removeButton) {
+                    const rows = removeButton.closest(".menu-dish-rows");
+                    if (rows.children.length > 1) {
+                        removeButton.closest(".menu-dish-row").remove();
+                    } else {
+                        rows.querySelector("select").value = "0";
+                    }
+                }
+            });
+        })();
+    </script>
+}

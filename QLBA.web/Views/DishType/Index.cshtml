@@ -1,0 +1,53 @@
+@model IReadOnlyList<LoaiMonAn>
+
+@{
+    ViewData["Title"] = "Loại món ăn";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục thực đơn</span>
+        <h1>Loại món ăn</h1>
+        <p>Phân nhóm món để lập thực đơn cân đối và dễ tìm.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Edit">Thêm loại món</a>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã</th>
+                    <th>Loại món</th>
+                    <th>Nhóm món</th>
+                    <th class="text-end">Số món</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td data-label="STT">@item.ThuTu</td>
+                        <td data-label="Mã"><strong>@item.MaLoaiMon</strong></td>
+                        <td data-label="Tên">@item.TenLoaiMon</td>
+                        <td data-label="Nhóm món">@item.NhomMon</td>
+                        <td class="text-end" data-label="Số món">@item.MonAns.Count</td>
+                        <td data-label="Trạng thái">
+                            <span class="status-badge @(item.IsActive ? "status-badge-success" : "status-badge-muted")">
+                                @(item.IsActive ? "Đang dùng" : "Ngừng dùng")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,53 @@
+@model DishTypeEditViewModel
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Thêm loại món" : "Sửa loại món";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục thực đơn</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</section>
+
+<section class="content-card form-card">
+    <form method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-grid">
+            <div>
+                <label asp-for="MaLoaiMon" class="form-label"></label>
+                <input asp-for="MaLoaiMon" class="form-control" />
+                <span asp-validation-for="MaLoaiMon" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="TenLoaiMon" class="form-label"></label>
+                <input asp-for="TenLoaiMon" class="form-control" />
+                <span asp-validation-for="TenLoaiMon" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="ThuTu" class="form-label"></label>
+                <input asp-for="ThuTu" class="form-control" type="number" min="0" />
+            </div>
+            <div>
+                <label asp-for="NhomMon" class="form-label"></label>
+                <select asp-for="NhomMon" class="form-select">
+                    <option value="Cả ngày">Cả ngày</option>
+                    <option value="Sáng">Sáng</option>
+                    <option value="Trưa">Trưa</option>
+                    <option value="Chiều">Chiều</option>
+                </select>
+                <span asp-validation-for="NhomMon" class="text-danger"></span>
+            </div>
+        </div>
+        <label class="form-check mt-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <span class="form-check-label">Đang sử dụng</span>
+        </label>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Lưu loại món</button>
+        </div>
+    </form>
+</section>

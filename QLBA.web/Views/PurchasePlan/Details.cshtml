@@ -1,0 +1,99 @@
+@model PurchasePlanDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết bảng kê mua hàng";
+    var plan = Model.Plan;
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Dự chi tuần</span>
+        <h1>Bảng kê mua hàng</h1>
+        <p>
+            @plan.ThucDonTuan?.TuNgay.ToString("dd/MM/yyyy")
+            - @plan.ThucDonTuan?.DenNgay.ToString("dd/MM/yyyy")
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" asp-action="Print" asp-route-id="@plan.Id">In bảng kê</a>
+        @if (plan.TrangThai != TrangThaiDuChi.DaKhoa)
+        {
+            <form asp-action="Lock" asp-route-id="@plan.Id" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit">Khóa bảng kê</button>
+            </form>
+        }
+    </div>
+</section>
+
+@if (plan.ThieuGia)
+{
+    <div class="alert alert-warning">
+        Một số nguyên liệu chưa có giá hội đồng. Các dòng đó đang được tính bằng 0 VNĐ.
+    </div>
+}
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Nhu cầu</th>
+                    <th class="text-end">Tồn hiện tại</th>
+                    <th class="text-end">Đề xuất mua</th>
+                    <th class="text-end">Đơn giá dự kiến</th>
+                    <th class="text-end">Dự chi đề xuất</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    var detail = line.Detail;
+                    var recommendation = line.Recommendation;
+                    <tr>
+                        <td data-label="Nguyên liệu">@detail.NguyenLieu?.TenNguyenLieu</td>
+                        <td class="text-end" data-label="Nhu cầu">
+                            @recommendation.RequiredQuantity.ToString("N3")
+                            @detail.NguyenLieu?.DonViTinh?.TenDonViTinh
+                        </td>
+                        <td class="text-end" data-label="Tồn hiện tại">
+                            @recommendation.CurrentStock.ToString("N3")
+                        </td>
+                        <td class="text-end" data-label="Đề xuất mua">
+                            <strong>@recommendation.RecommendedQuantity.ToString("N3")</strong>
+                        </td>
+                        <td class="text-end" data-label="Đơn giá dự kiến">
+                            @detail.DonGiaDuKien.ToString("N0")
+                        </td>
+                        <td class="text-end" data-label="Dự chi đề xuất">
+                            @line.RecommendedAmount.ToString("N0")
+                        </td>
+                        <td data-label="Trạng thái">
+                            @if (detail.ThieuGia)
+                            {
+                                <span class="status-badge status-badge-warning">Thiếu giá</span>
+                            }
+                            else if (recommendation.RecommendedQuantity == 0m)
+                            {
+                                <span class="status-badge status-badge-success">Đủ tồn</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge-warning">Cần mua thêm</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5" class="text-end">Tổng dự chi theo đề xuất</th>
+                    <th class="text-end">@Model.TotalRecommendedValue.ToString("N0") VNĐ</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" asp-action="Index">Danh sách bảng kê</a>
+</section>
