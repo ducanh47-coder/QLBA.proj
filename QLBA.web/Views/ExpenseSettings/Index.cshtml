@@ -1,0 +1,52 @@
+@model ExpenseSettingsViewModel
+
+@{
+    ViewData["Title"] = "Cấu hình chi phí bếp";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Giá và chi phí</span>
+        <h1>Tỷ lệ chi phí bếp</h1>
+        <p>Các tỷ lệ được tính trên tổng giá trị nguyên liệu xuất kho.</p>
+    </div>
+</section>
+
+<section class="content-card form-card">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <fieldset disabled="@(!User.HasPermission(AppPermissions.ExpenseSettingsManage))">
+        <div class="form-grid">
+            <div>
+                <label asp-for="TyLeChatDot" class="form-label"></label>
+                <input asp-for="TyLeChatDot" class="form-control" type="number" step="0.0001" />
+                <span asp-validation-for="TyLeChatDot" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="TyLeGiaVi" class="form-label"></label>
+                <input asp-for="TyLeGiaVi" class="form-control" type="number" step="0.0001" />
+                <span asp-validation-for="TyLeGiaVi" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="TyLeVeSinh" class="form-label"></label>
+                <input asp-for="TyLeVeSinh" class="form-control" type="number" step="0.0001" />
+                <span asp-validation-for="TyLeVeSinh" class="text-danger"></span>
+            </div>
+        </div>
+        </fieldset>
+        @if (Model.UpdatedAt.HasValue)
+        {
+            <p class="text-muted mt-3 mb-0">
+                Cập nhật gần nhất: @Model.UpdatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                bởi @Model.UpdatedByName
+            </p>
+        }
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-controller="Inventory" asp-action="Index">Quay lại</a>
+            @if (User.HasPermission(AppPermissions.ExpenseSettingsManage))
+            {
+                <button class="btn btn-primary" type="submit">Lưu tỷ lệ chi phí</button>
+            }
+        </div>
+    </form>
+</section>

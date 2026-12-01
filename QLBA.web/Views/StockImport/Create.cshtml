@@ -1,0 +1,90 @@
+@model StockImportCreateViewModel
+
+@{
+    ViewData["Title"] = "Lập phiếu nhập kho";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Kho lương thực</span>
+        <h1>Lập phiếu nhập kho</h1>
+        <p>Đơn giá không nhập tay; hệ thống lấy theo văn bản hội đồng giá.</p>
+    </div>
+</section>
+
+<section class="content-card">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (Model.Suggestions.Count > 0)
+        {
+            <div class="alert alert-info">
+                <strong>Đề xuất nhập tự động:</strong>
+                @string.Join(", ", Model.Suggestions.Select(x =>
+                    $"{x.Name} {x.Quantity:N3} {x.UnitName}"))
+            </div>
+        }
+        <div class="form-grid">
+            <div>
+                <label asp-for="NgayNhap" class="form-label"></label>
+                <input asp-for="NgayNhap" class="form-control" type="date" />
+            </div>
+            <div>
+                <label asp-for="NhaCungCapId" class="form-label"></label>
+                <select asp-for="NhaCungCapId" asp-items="Model.SupplierOptions" class="form-select">
+                    <option value="">-- Chọn nhà cung cấp --</option>
+                </select>
+            </div>
+            <div>
+                <label asp-for="NguoiGiao" class="form-label"></label>
+                <input asp-for="NguoiGiao" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="NguoiNhan" class="form-label"></label>
+                <input asp-for="NguoiNhan" class="form-control" />
+            </div>
+        </div>
+
+        <div class="content-card-header mt-4">
+            <div>
+                <h2>Nguyên liệu nhập</h2>
+                <p>Bỏ trống dòng không sử dụng.</p>
+            </div>
+        </div>
+        <span asp-validation-for="Lines" class="text-danger"></span>
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Nguyên liệu</th>
+                        <th style="width: 180px">Số lượng</th>
+                        <th style="width: 190px">Hạn sử dụng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Lines.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <select asp-for="Lines[i].NguyenLieuId"
+                                        asp-items="Model.IngredientOptions" class="form-select">
+                                    <option value="0">-- Chọn nguyên liệu --</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input asp-for="Lines[i].SoLuong" class="form-control"
+                                       type="number" min="0" step="0.001" />
+                            </td>
+                            <td>
+                                <input asp-for="Lines[i].HanSuDung" class="form-control" type="date" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Lưu nháp phiếu nhập</button>
+        </div>
+    </form>
+</section>

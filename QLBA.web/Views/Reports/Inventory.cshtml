@@ -1,0 +1,146 @@
+@model InventoryGroupReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo tồn kho theo nhóm";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Báo cáo kho</span>
+        <h1>Tồn kho theo nhóm nguyên liệu</h1>
+        <p>
+            Giá trị tồn được tính theo giá bình quân hiện tại của mô hình một kho.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" asp-controller="Inventory" asp-action="Index">
+            Mở quản lý kho
+        </a>
+        <a class="btn btn-outline-secondary" asp-action="Personnel">
+            Báo cáo quân số
+        </a>
+    </div>
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="report-filter">
+        <div>
+            <label class="form-label" for="groupName">Nhóm nguyên liệu</label>
+            <select class="form-select" id="groupName" name="groupName">
+                <option value="">Tất cả nhóm</option>
+                @foreach (var group in Model.GroupOptions)
+                {
+                    <option value="@group" selected="@(group == Model.SelectedGroup)">
+                        @group
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="report-filter-check">
+            <input class="form-check-input" id="lowStockOnly" name="lowStockOnly"
+                   type="checkbox" value="true" checked="@Model.LowStockOnly" />
+            <label class="form-check-label" for="lowStockOnly">
+                Chỉ hiện mặt hàng dưới mức tối thiểu
+            </label>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Tổng hợp</button>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Mặt hàng đang xem</span>
+        <strong>@Model.IngredientCount</strong>
+        <small>Nguyên liệu đang hoạt động</small>
+    </article>
+    <article class="stat-card">
+        <span>Cần bổ sung</span>
+        <strong>@Model.LowStockCount</strong>
+        <small>Mặt hàng bằng hoặc dưới mức tối thiểu</small>
+    </article>
+    <article class="stat-card">
+        <span>Giá trị tồn</span>
+        <strong>@Model.TotalValue.ToString("N0")</strong>
+        <small>VNĐ theo giá bình quân hiện tại</small>
+    </article>
+</section>
+
+@if (Model.Groups.Count == 0)
+{
+    <section class="content-card">
+        <div class="empty-inline">
+            <strong>Không có nguyên liệu phù hợp bộ lọc.</strong>
+            <span>Chọn nhóm khác hoặc bỏ lọc mặt hàng dưới mức tối thiểu.</span>
+        </div>
+    </section>
+}
+else
+{
+    @foreach (var group in Model.Groups)
+    {
+        <section class="content-card inventory-report-group">
+            <div class="content-card-header">
+                <div>
+                    <span class="app-eyebrow">Nhóm nguyên liệu</span>
+                    <h2>@group.Name</h2>
+                    <p class="mb-0">
+                        @group.IngredientCount mặt hàng, @group.LowStockCount cần bổ sung.
+                    </p>
+                </div>
+                <strong class="inventory-group-total">@group.TotalValue.ToString("N0") VNĐ</strong>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table app-table align-middle mobile-stack-table">
+                    <thead>
+                        <tr>
+                            <th>Nguyên liệu</th>
+                            <th class="text-end">Tồn</th>
+                            <th class="text-end">Tối thiểu</th>
+                            <th class="text-end">Giá bình quân</th>
+                            <th class="text-end">Giá trị tồn</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in group.Ingredients)
+                        {
+                            <tr>
+                                <td data-label="Nguyên liệu">
+                                    <strong>@item.Name</strong>
+                                    <small class="d-block text-muted">@item.Code</small>
+                                </td>
+                                <td class="text-end" data-label="Tồn">
+                                    @item.Quantity.ToString("N3") @item.UnitName
+                                </td>
+                                <td class="text-end" data-label="Tối thiểu">
+                                    @item.MinimumQuantity.ToString("N3") @item.UnitName
+                                </td>
+                                <td class="text-end" data-label="Giá bình quân">
+                                    @item.AveragePrice.ToString("N0")
+                                </td>
+                                <td class="text-end" data-label="Giá trị tồn">
+                                    @item.StockValue.ToString("N0")
+                                </td>
+                                <td data-label="Trạng thái">
+                                    @if (item.IsLowStock)
+                                    {
+                                        <span class="status-badge status-badge-warning">
+                                            Cần bổ sung
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-badge-success">
+                                            Đủ tồn
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

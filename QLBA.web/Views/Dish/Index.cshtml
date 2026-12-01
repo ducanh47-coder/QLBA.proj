@@ -1,0 +1,63 @@
+@model IReadOnlyList<MonAn>
+
+@{
+    ViewData["Title"] = "Món ăn và công thức";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Thực đơn tuần</span>
+        <h1>Món ăn và công thức</h1>
+        <p>Định lượng nguyên liệu cho một suất là cơ sở tính bảng kê mua hàng.</p>
+    </div>
+    @if (User.HasPermission(AppPermissions.DishManage))
+    {
+        <a class="btn btn-primary" asp-action="Edit">Thêm món ăn</a>
+    }
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Mã món</th>
+                    <th>Tên món</th>
+                    <th>Loại món</th>
+                    <th>Công thức</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dish in Model)
+                {
+                    <tr>
+                        <td data-label="Mã món"><strong>@dish.MaMon</strong></td>
+                        <td data-label="Tên món">@dish.TenMonAn</td>
+                        <td data-label="Loại món">@dish.LoaiMonAn?.TenLoaiMon</td>
+                        <td data-label="Công thức">
+                            @string.Join(
+                                " · ",
+                                dish.NguyenLieuMonAns.Select(x =>
+                                    $"{x.NguyenLieu?.TenNguyenLieu} {x.DinhLuongMotSuat:N3} {x.NguyenLieu?.DonViTinh?.TenDonViTinh}"))
+                        </td>
+                        <td data-label="Trạng thái">
+                            <span class="status-badge @(dish.IsActive ? "status-badge-success" : "status-badge-muted")">
+                                @(dish.IsActive ? "Đang dùng" : "Ngừng dùng")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (User.HasPermission(AppPermissions.DishManage))
+                            {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit" asp-route-id="@dish.Id">Sửa</a>
+                        
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

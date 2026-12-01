@@ -1,0 +1,62 @@
+@model IReadOnlyList<NhaCungCap>
+
+@{
+    ViewData["Title"] = "Nhà cung cấp";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục kho</span>
+        <h1>Nhà cung cấp</h1>
+        <p>Quản lý đầu mối giao nhận lương thực, thực phẩm.</p>
+    </div>
+    @if (User.HasPermission(AppPermissions.SupplierManage))
+    {
+        <a class="btn btn-primary" asp-action="Edit">Thêm nhà cung cấp</a>
+    }
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên nhà cung cấp</th>
+                    <th>Liên hệ</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var supplier in Model)
+                {
+                    <tr>
+                        <td data-label="Mã"><strong>@supplier.MaNhaCungCap</strong></td>
+                        <td data-label="Nhà cung cấp">
+                            @supplier.TenNhaCungCap
+                            <small class="d-block text-muted">@supplier.DiaChi</small>
+                        </td>
+                        <td data-label="Liên hệ">
+                            @supplier.NguoiLienHe
+                            <small class="d-block text-muted">@supplier.DienThoai</small>
+                        </td>
+                        <td data-label="Trạng thái">
+                            <span class="status-badge @(supplier.IsActive ? "status-badge-success" : "status-badge-muted")">
+                                @(supplier.IsActive ? "Đang dùng" : "Ngừng dùng")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (User.HasPermission(AppPermissions.SupplierManage))
+                            {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit" asp-route-id="@supplier.Id">Sửa</a>
+                        
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

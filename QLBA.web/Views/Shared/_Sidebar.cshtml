@@ -1,8 +1,9 @@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 
-    string ActiveClass(string controller) =>
-        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+    string ActiveClass(params string[] controllers) =>
+        controllers.Any(controller =>
+            string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase))
             ? "active"
             : string.Empty;
 }
@@ -16,47 +17,138 @@
 </div>
 
 <nav class="app-nav">
-    <div class="app-nav-group">
-        <span class="app-nav-title">Tổng quan</span>
-        <a class="app-nav-link @ActiveClass("Home")"
-           asp-controller="Home" asp-action="Index">
-            Bảng điều khiển
-        </a>
-    </div>
-
-    <div class="app-nav-group">
-        <span class="app-nav-title">Nghiệp vụ</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Chấm cơm</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Thực đơn tuần</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Kho lương thực</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Thanh toán không ăn</span>
-        <span class="app-nav-link disabled" aria-disabled="true">Báo cáo</span>
-    </div>
-
-    @if (User.IsInRole(AppRoles.QuanTri) || User.IsInRole(AppRoles.QuanLyBep))
+    @if (User.HasPermission(AppPermissions.DashboardView))
     {
         <div class="app-nav-group">
-            <span class="app-nav-title">Quản trị</span>
-            <a class="app-nav-link @ActiveClass("System")"
-               asp-controller="System" asp-action="Index">
-                Cấu hình nền tảng
+            <span class="app-nav-title">Tổng quan</span>
+            <a class="app-nav-link @ActiveClass("Home")"
+               asp-controller="Home" asp-action="Index">
+                Bảng điều khiển
             </a>
-            <span class="app-nav-link disabled" aria-disabled="true">Đơn vị và quân nhân</span>
-            <span class="app-nav-link disabled" aria-disabled="true">Tiêu chuẩn ăn</span>
-            <span class="app-nav-link disabled" aria-disabled="true">Món ăn và nguyên liệu</span>
         </div>
     }
 
-    @if (User.IsInRole(AppRoles.QuanTri))
+    @if (User.HasPermission(AppPermissions.AttendanceView)
+        || User.HasPermission(AppPermissions.WeeklyMenuManage)
+        || User.HasPermission(AppPermissions.InventoryView)
+        || User.HasPermission(AppPermissions.StockImportManage)
+        || User.HasPermission(AppPermissions.StockIssueManage)
+        || User.HasPermission(AppPermissions.StockCountManage)
+        || User.HasPermission(AppPermissions.PaymentView)
+        || User.HasPermission(AppPermissions.PurchasePlanManage)
+        || User.HasPermission(AppPermissions.ReportsView))
+    {
+        <div class="app-nav-group">
+            <span class="app-nav-title">Nghiệp vụ</span>
+            @if (User.HasPermission(AppPermissions.AttendanceView))
+            {
+                <a class="app-nav-link @ActiveClass("MealAttendance")"
+                   asp-controller="MealAttendance" asp-action="Index">Chấm cơm</a>
+            }
+            @if (User.HasPermission(AppPermissions.WeeklyMenuManage))
+            {
+                <a class="app-nav-link @ActiveClass("WeeklyMenu")"
+                   asp-controller="WeeklyMenu" asp-action="Index">Thực đơn tuần</a>
+            }
+            @if (User.HasPermission(AppPermissions.InventoryView))
+            {
+                <a class="app-nav-link @ActiveClass("Inventory")"
+                   asp-controller="Inventory" asp-action="Index">Kho lương thực</a>
+            }
+            @if (User.HasPermission(AppPermissions.StockImportManage))
+            {
+                <a class="app-nav-link @ActiveClass("StockImport")"
+                   asp-controller="StockImport" asp-action="Index">Phiếu nhập kho</a>
+            }
+            @if (User.HasPermission(AppPermissions.StockIssueManage))
+            {
+                <a class="app-nav-link @ActiveClass("StockIssue")"
+                   asp-controller="StockIssue" asp-action="Index">Phiếu xuất kho</a>
+            }
+            @if (User.HasPermission(AppPermissions.StockCountManage))
+            {
+                <a class="app-nav-link @ActiveClass("StockCount")"
+                   asp-controller="StockCount" asp-action="Index">Kiểm kê kho</a>
+            }
+            @if (User.HasPermission(AppPermissions.PaymentView))
+            {
+                <a class="app-nav-link @ActiveClass("Payment")"
+                   asp-controller="Payment" asp-action="Index">Thanh toán không ăn</a>
+            }
+            @if (User.HasPermission(AppPermissions.PurchasePlanManage))
+            {
+                <a class="app-nav-link @ActiveClass("PurchasePlan")"
+                   asp-controller="PurchasePlan" asp-action="Index">Bảng kê mua hàng</a>
+            }
+            @if (User.HasPermission(AppPermissions.ReportsView))
+            {
+                <a class="app-nav-link @ActiveClass("Reports")"
+                   asp-controller="Reports" asp-action="Personnel">Báo cáo</a>
+            }
+        </div>
+    }
+
+    @if (User.HasPermission(AppPermissions.PersonnelView)
+        || User.HasPermission(AppPermissions.MealStandardView)
+        || User.HasPermission(AppPermissions.SupplierView)
+        || User.HasPermission(AppPermissions.IngredientView)
+        || User.HasPermission(AppPermissions.CouncilPriceView)
+        || User.HasPermission(AppPermissions.ExpenseSettingsView)
+        || User.HasPermission(AppPermissions.DishView))
+    {
+        <div class="app-nav-group">
+            <span class="app-nav-title">Danh mục</span>
+            @if (User.HasPermission(AppPermissions.PersonnelView))
+            {
+                <a class="app-nav-link @ActiveClass("Personnel")"
+                   asp-controller="Personnel" asp-action="Index">Quân nhân</a>
+            }
+            @if (User.HasPermission(AppPermissions.MealStandardView))
+            {
+                <a class="app-nav-link @ActiveClass("MealStandard")"
+                   asp-controller="MealStandard" asp-action="Index">Tiêu chuẩn ăn</a>
+            }
+            @if (User.HasPermission(AppPermissions.SupplierView))
+            {
+                <a class="app-nav-link @ActiveClass("Supplier")"
+                   asp-controller="Supplier" asp-action="Index">Nhà cung cấp</a>
+            }
+            @if (User.HasPermission(AppPermissions.IngredientView))
+            {
+                <a class="app-nav-link @ActiveClass("Ingredient")"
+                   asp-controller="Ingredient" asp-action="Index">Nguyên liệu</a>
+            }
+            @if (User.HasPermission(AppPermissions.CouncilPriceView))
+            {
+                <a class="app-nav-link @ActiveClass("CouncilPrice")"
+                   asp-controller="CouncilPrice" asp-action="Index">Giá hội đồng</a>
+            }
+            @if (User.HasPermission(AppPermissions.ExpenseSettingsView))
+            {
+                <a class="app-nav-link @ActiveClass("ExpenseSettings")"
+                   asp-controller="ExpenseSettings" asp-action="Index">Tỷ lệ chi phí bếp</a>
+            }
+            @if (User.HasPermission(AppPermissions.DishView))
+            {
+                <a class="app-nav-link @ActiveClass("DishType")"
+                   asp-controller="DishType" asp-action="Index">Loại món ăn</a>
+                <a class="app-nav-link @ActiveClass("Dish")"
+                   asp-controller="Dish" asp-action="Index">Món ăn và công thức</a>
+            }
+        </div>
+    }
+
+    @if (User.HasPermission(AppPermissions.SystemManage))
     {
         <div class="app-nav-group">
             <span class="app-nav-title">Hệ thống</span>
-            <span class="app-nav-link disabled" aria-disabled="true">Tài khoản và phân quyền</span>
+            <a class="app-nav-link @ActiveClass("System")"
+               asp-controller="System" asp-action="Index">Cấu hình hệ thống</a>
         </div>
     }
 </nav>
 
 <div class="app-sidebar-note">
-    <strong>Giai đoạn nền tảng</strong>
-    <span>Các module nghiệp vụ sẽ xuất hiện khi controller tương ứng được bổ sung.</span>
+    <strong>Nền tảng nghiệp vụ</strong>
+    <span>Quyền chức năng được kiểm soát tập trung theo nhóm tài khoản.</span>
 </div>

@@ -1,0 +1,28 @@
+@model WeeklyMenuCreateViewModel
+
+@{
+    ViewData["Title"] = "Lập thực đơn tuần";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Thực đơn tuần</span>
+        <h1>Lập thực đơn tuần</h1>
+        <p>Chọn ngày thứ Hai của tuần. Hệ thống tự tạo đủ bảy ngày và ba buổi.</p>
+    </div>
+</section>
+
+<section class="content-card form-card">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div>
+            <label asp-for="TuNgay" class="form-label"></label>
+            <input asp-for="TuNgay" class="form-control" type="date" />
+            <span asp-validation-for="TuNgay" class="text-danger"></span>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+            <button class="btn btn-primary" type="submit">Tạo thực đơn tuần</button>
+        </div>
+    </form>
+</section>

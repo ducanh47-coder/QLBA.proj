@@ -1,0 +1,45 @@
+@model IReadOnlyList<StockCountLineInputViewModel>
+
+@{
+    var disabled = ViewData["Disabled"] is true;
+}
+
+<div class="table-responsive">
+    <table class="table app-table align-middle mobile-stack-table">
+        <thead>
+            <tr>
+                <th>Nguyên liệu</th>
+                <th class="text-end">Số sổ</th>
+                <th class="text-end">Đơn vị</th>
+                <th class="text-end">Thực tế</th>
+                <th class="text-end">Chênh lệch</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td data-label="Nguyên liệu">
+                        <input asp-for="@Model[i].NguyenLieuId" type="hidden" />
+                        <input asp-for="@Model[i].MaNguyenLieu" type="hidden" />
+                        <input asp-for="@Model[i].TenNguyenLieu" type="hidden" />
+                        <input asp-for="@Model[i].TenDonViTinh" type="hidden" />
+                        <input asp-for="@Model[i].SoLuongSoSach" type="hidden" />
+                        <strong>@Model[i].TenNguyenLieu</strong>
+                        <small class="d-block text-muted">@Model[i].MaNguyenLieu</small>
+                    </td>
+                    <td class="text-end" data-label="Số sổ">@Model[i].SoLuongSoSach.ToString("N3")</td>
+                    <td class="text-end" data-label="Đơn vị">@Model[i].TenDonViTinh</td>
+                    <td data-label="Thực tế">
+                        <input asp-for="@Model[i].SoLuongThucTe" class="form-control" type="number"
+                               min="0" step="0.001" disabled="@disabled" />
+                        <span asp-validation-for="@Model[i].SoLuongThucTe" class="text-danger"></span>
+                    </td>
+                    <td class="text-end" data-label="Chênh lệch">
+                        @Model[i].ChenhLech.ToString("+0.###;-0.###;0")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

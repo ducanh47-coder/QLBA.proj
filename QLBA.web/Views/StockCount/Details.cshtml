@@ -1,0 +1,110 @@
+@model PhieuKiemKe
+
+@{
+    ViewData["Title"] = "Chi tiết phiếu kiểm kê";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Kiểm kê kho</span>
+        <h1>@Model.SoPhieu</h1>
+        <p>
+            Ngày kiểm kê @Model.NgayKiemKe.ToString("dd/MM/yyyy")
+            · @(Model.NguoiKiem ?? "Chưa ghi người kiểm")
+            · @Model.Kho?.TenKho
+        </p>
+    </div>
+    <div class="page-actions">
+        @if (Model.TrangThai == TrangThaiKiemKe.Nhap)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">
+                Sửa phiếu
+            </a>
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit"
+                        onclick="return confirm('Xác nhận điều chỉnh tồn kho theo phiếu này?');">
+                    Xác nhận điều chỉnh
+                </button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Danh sách</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Trạng thái</span>
+        <strong class="stock-count-status">
+            @(Model.TrangThai == TrangThaiKiemKe.DaXacNhan ? "Đã xác nhận" : "Đang lập")
+        </strong>
+        <small>@Model.ChiTiets.Count mặt hàng</small>
+    </article>
+    <article class="stat-card">
+        <span>Chênh lệch tăng</span>
+        <strong class="text-success">@Model.TongChenhLechTang.ToString("N3")</strong>
+        <small>Tổng số lượng đếm dư</small>
+    </article>
+    <article class="stat-card">
+        <span>Chênh lệch giảm</span>
+        <strong class="text-danger">@Model.TongChenhLechGiam.ToString("N3")</strong>
+        <small>Tổng số lượng đếm thiếu</small>
+    </article>
+</section>
+
+@if (Model.TrangThai == TrangThaiKiemKe.DaXacNhan)
+{
+    <div class="alert alert-success">
+        Đã xác nhận lúc @Model.ConfirmedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm").
+        Tồn kho đã được cập nhật theo số lượng thực tế.
+    </div>
+}
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Chi tiết đối chiếu</span>
+            <h2>Số sổ và số thực tế</h2>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+    {
+        <p class="text-muted">@Model.GhiChu</p>
+    }
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Số sổ</th>
+                    <th class="text-end">Thực tế</th>
+                    <th class="text-end">Chênh lệch</th>
+                    <th class="text-end">Giá bình quân</th>
+                    <th class="text-end">Giá trị lệch</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var detail in Model.ChiTiets.OrderBy(x => x.NguyenLieu?.TenNguyenLieu))
+                {
+                    <tr>
+                        <td data-label="Nguyên liệu">
+                            <strong>@detail.NguyenLieu?.TenNguyenLieu</strong>
+                            <small class="d-block text-muted">@detail.NguyenLieu?.MaNguyenLieu</small>
+                        </td>
+                        <td class="text-end" data-label="Số sổ">@detail.SoLuongSoSach.ToString("N3")</td>
+                        <td class="text-end" data-label="Thực tế">@detail.SoLuongThucTe.ToString("N3")</td>
+                        <td class="text-end @(detail.ChenhLech < 0 ? "text-danger" : detail.ChenhLech > 0 ? "text-success" : "")"
+                            data-label="Chênh lệch">
+                            @detail.ChenhLech.ToString("+0.###;-0.###;0")
+                        </td>
+                        <td class="text-end" data-label="Giá bình quân">
+                            @detail.GiaBinhQuanSnapshot.ToString("N0")
+                        </td>
+                        <td class="text-end" data-label="Giá trị lệch">
+                            @detail.GiaTriChenhLech.ToString("N0")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

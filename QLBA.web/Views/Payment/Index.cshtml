@@ -1,0 +1,116 @@
+@model PaymentIndexViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán không ăn";
+    var paidTotal = Model.Rows.Sum(x => x.PaidAmount ?? 0m);
+    var refundTotal = Model.Rows.Sum(x => x.RefundAmount);
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Thu tiền ăn và hoàn trả</span>
+        <h1>Thanh toán không ăn</h1>
+        <p>Theo dõi tiền đóng đầu tháng và khoản hoàn trả do cắt cơm.</p>
+    </div>
+</section>
+
+<section class="content-card compact-card">
+    <form method="get" class="inline-filter">
+        <div>
+            <label class="form-label" for="month">Tháng</label>
+            <select class="form-select" id="month" name="month">
+                @for (var value = 1; value <= 12; value++)
+                {
+                    <option value="@value" selected="@(value == Model.Month)">Tháng @value</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="year">Năm</label>
+            <input class="form-control" id="year" name="year" type="number"
+                   value="@Model.Year" min="2000" max="2200" />
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">Xem dữ liệu</button>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Đã thu đầu tháng</span>
+        <strong class="stat-card-money">@paidTotal.ToString("N0")</strong>
+        <small>VNĐ</small>
+    </article>
+    <article class="stat-card">
+        <span>Dự kiến hoàn trả</span>
+        <strong class="stat-card-money">@refundTotal.ToString("N0")</strong>
+        <small>VNĐ</small>
+    </article>
+    <article class="stat-card">
+        <span>Đối tượng đóng tiền</span>
+        <strong>@Model.Rows.Count</strong>
+        <small>Trong phạm vi tài khoản</small>
+    </article>
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Quân nhân</th>
+                    <th>Đơn vị</th>
+                    <th class="text-end">Phải đóng</th>
+                    <th class="text-end">Đã đóng</th>
+                    <th class="text-end">Hoàn dự kiến</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td data-label="Quân nhân">
+                            <strong>@row.Person.HoTen</strong>
+                            <small class="table-subtext">@row.Person.MaQuanNhan</small>
+                        </td>
+                        <td data-label="Đơn vị">@row.Person.DonVi?.TenDonVi</td>
+                        <td class="text-end" data-label="Phải đóng">@row.RequiredAmount.ToString("N0")</td>
+                        <td class="text-end" data-label="Đã đóng">@(row.PaidAmount?.ToString("N0") ?? "—")</td>
+                        <td class="text-end" data-label="Hoàn dự kiến">@row.RefundAmount.ToString("N0")</td>
+                        <td data-label="Trạng thái"><span class="status-badge">@row.Status</span></td>
+                        <td class="text-end table-actions" data-label="Thao tác">
+                            @if (row.PaidAmount.HasValue || row.RefundAmount > 0)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-action="RefundDetails"
+                                   asp-route-personId="@row.Person.Id"
+                                   asp-route-year="@Model.Year"
+                                   asp-route-month="@Model.Month">Chi tiết</a>
+                            }
+                            @if (Model.CanManage && !row.PaidAmount.HasValue)
+                            {
+                                <a class="btn btn-sm btn-primary"
+                                   asp-action="Create"
+                                   asp-route-personId="@row.Person.Id"
+                                   asp-route-year="@Model.Year"
+                                   asp-route-month="@Model.Month">Ghi đóng tiền</a>
+                            }
+                            @if (Model.CanManage && row.CanSettle && row.PaymentId.HasValue)
+                            {
+                                <form asp-action="Settle" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@row.PaymentId" />
+                                    <input type="hidden" name="year" value="@Model.Year" />
+                                    <input type="hidden" name="month" value="@Model.Month" />
+                                    <button class="btn btn-sm btn-primary" type="submit">
+                                        Kết sổ
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

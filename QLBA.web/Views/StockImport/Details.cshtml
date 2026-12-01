@@ -1,0 +1,68 @@
+@model PhieuNhapKho
+
+@{
+    ViewData["Title"] = $"Phiếu nhập {Model.SoPhieu}";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Chứng từ kho</span>
+        <h1>Phiếu nhập kho @Model.SoPhieu</h1>
+        <p>Ngày nhập @Model.NgayNhap.ToString("dd/MM/yyyy") · @Model.NhaCungCap?.TenNhaCungCap</p>
+    </div>
+    <div class="page-actions">
+        <button class="btn btn-outline-secondary" type="button" onclick="window.print()">In phiếu</button>
+        @if (Model.TrangThai != TrangThaiChungTu.DaKhoa)
+        {
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button class="btn btn-primary" type="submit">Xác nhận nhập kho</button>
+            </form>
+        }
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="document-meta">
+        <div><span>Nhà cung cấp</span><strong>@Model.NhaCungCap?.TenNhaCungCap</strong></div>
+        <div><span>Người giao</span><strong>@Model.NguoiGiao</strong></div>
+        <div><span>Người nhận</span><strong>@Model.NguoiNhan</strong></div>
+        <div><span>Kho</span><strong>@Model.Kho?.TenKho</strong></div>
+        <div>
+            <span>Trạng thái</span>
+            <strong>@(Model.TrangThai == TrangThaiChungTu.DaKhoa ? "Đã nhập kho" : "Lưu nháp")</strong>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle">
+            <thead>
+                <tr>
+                    <th>Nguyên liệu</th>
+                    <th class="text-end">Số lượng</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th class="text-end">Thành tiền</th>
+                    <th>Hạn sử dụng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.ChiTiets)
+                {
+                    <tr>
+                        <td>@line.NguyenLieu?.TenNguyenLieu</td>
+                        <td class="text-end">@line.SoLuong.ToString("N3") @line.NguyenLieu?.DonViTinh?.TenDonViTinh</td>
+                        <td class="text-end">@line.DonGia.ToString("N0")</td>
+                        <td class="text-end">@line.ThanhTien.ToString("N0")</td>
+                        <td>@line.HanSuDung?.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Tổng tiền</th>
+                    <th class="text-end">@Model.TongTien.ToString("N0") VNĐ</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <a class="btn btn-outline-secondary mt-3" asp-action="Index">Danh sách phiếu nhập</a>
+</section>

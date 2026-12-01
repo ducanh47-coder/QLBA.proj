@@ -1,0 +1,101 @@
+@model PersonnelEditViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Sửa quân nhân" : "Thêm quân nhân";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Danh mục quân nhân</span>
+        <h1>@ViewData["Title"]</h1>
+        <p>Thông tin này quyết định mức ăn, nguồn tiền và phạm vi chấm cơm của quân nhân.</p>
+    </div>
+</section>
+
+<form asp-action="Edit" method="post" class="content-card form-card">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-grid">
+        <div>
+            <label asp-for="MaQuanNhan" class="form-label"></label>
+            <input asp-for="MaQuanNhan" class="form-control"
+                   readonly="@(!Model.Id.HasValue)" />
+            @if (!Model.Id.HasValue)
+            {
+                <small class="form-text">Mã sẽ được sinh tự động theo đơn vị khi lưu.</small>
+            }
+            <span asp-validation-for="MaQuanNhan" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="HoTen" class="form-label"></label>
+            <input asp-for="HoTen" class="form-control" />
+            <span asp-validation-for="HoTen" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="CapBac" class="form-label"></label>
+            <input asp-for="CapBac" class="form-control" />
+            <span asp-validation-for="CapBac" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="ChucVu" class="form-label"></label>
+            <input asp-for="ChucVu" class="form-control" />
+            <span asp-validation-for="ChucVu" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="DonViId" class="form-label"></label>
+            <select asp-for="DonViId" asp-items="Model.UnitOptions" class="form-select">
+                <option value="">Chọn đơn vị</option>
+            </select>
+            <span asp-validation-for="DonViId" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="LoaiDoiTuong" class="form-label"></label>
+            <select asp-for="LoaiDoiTuong"
+                    asp-items="Html.GetEnumSelectList<LoaiDoiTuongAn>()"
+                    class="form-select"></select>
+        </div>
+        <div>
+            <label asp-for="TieuChuanAnId" class="form-label"></label>
+            <select asp-for="TieuChuanAnId" asp-items="Model.StandardOptions" class="form-select">
+                <option value="">Chọn tiêu chuẩn</option>
+            </select>
+            <span asp-validation-for="TieuChuanAnId" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="NgayVaoDonVi" class="form-label"></label>
+            <input asp-for="NgayVaoDonVi" class="form-control" />
+        </div>
+        <div>
+            <label asp-for="NgayRaDonVi" class="form-label"></label>
+            <input asp-for="NgayRaDonVi" class="form-control" />
+            <span asp-validation-for="NgayRaDonVi" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="check-grid">
+        <label class="form-check">
+            <input asp-for="DangDongTien" class="form-check-input" />
+            <span class="form-check-label">@Html.DisplayNameFor(x => x.DangDongTien)</span>
+        </label>
+        <label class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <span class="form-check-label">@Html.DisplayNameFor(x => x.IsActive)</span>
+        </label>
+    </div>
+
+    <div class="mt-3">
+        <label asp-for="GhiChu" class="form-label"></label>
+        <textarea asp-for="GhiChu" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="GhiChu" class="text-danger"></span>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+        <button class="btn btn-primary" type="submit">Lưu thông tin</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

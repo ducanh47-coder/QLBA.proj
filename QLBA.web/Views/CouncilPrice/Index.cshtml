@@ -1,0 +1,109 @@
+@model CouncilPriceIndexViewModel
+
+@{
+    ViewData["Title"] = "Giá hội đồng";
+}
+
+<section class="page-heading">
+    <div>
+        <span class="app-eyebrow">Giá và chi phí</span>
+        <h1>Văn bản giá hội đồng</h1>
+        <p>Giá nhập kho được tự động lấy theo văn bản có hiệu lực mới nhất.</p>
+    </div>
+    @if (User.HasPermission(AppPermissions.CouncilPriceManage))
+    {
+        <a class="btn btn-primary" asp-action="Edit">Thêm văn bản giá</a>
+    }
+</section>
+
+<section class="content-card">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>Số văn bản</th>
+                    <th>Tiêu đề</th>
+                    <th>Ngày hiệu lực</th>
+                    <th class="text-end">Mặt hàng</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var document in Model.Documents)
+                {
+                    <tr>
+                        <td data-label="Số văn bản"><strong>@document.SoVanBan</strong></td>
+                        <td data-label="Tiêu đề">
+                            @document.TieuDe
+                            <small class="d-block text-muted">@document.CoQuanBanHanh</small>
+                        </td>
+                        <td data-label="Hiệu lực">@document.NgayHieuLuc.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end" data-label="Mặt hàng">@document.GiaChiTiets.Count</td>
+                        <td class="text-end">
+                            @if (User.HasPermission(AppPermissions.CouncilPriceManage))
+                            {
+                            <div class="d-flex justify-content-end gap-2">
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-action="Copy" asp-route-id="@document.Id">Sao chép</a>
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-action="Edit" asp-route-id="@document.Id">Xem/sửa</a>
+                            </div>
+                        
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card">
+    <div class="content-card-header">
+        <div>
+            <span class="app-eyebrow">Giá hiện hành</span>
+            <h2>Bảng giá cập nhật theo nguyên liệu</h2>
+            <p class="mb-0">Đơn giá lấy từ văn bản hội đồng giá có hiệu lực tại ngày hiện tại.</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table align-middle mobile-stack-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã</th>
+                    <th>Nguyên liệu</th>
+                    <th>Đơn vị</th>
+                    <th class="text-end">Đơn giá</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ var index = 0; }
+                @foreach (var item in Model.CurrentPrices)
+                {
+                    index++;
+                    <tr>
+                        <td data-label="STT">@index</td>
+                        <td data-label="Mã"><strong>@item.MaNguyenLieu</strong></td>
+                        <td data-label="Nguyên liệu">@item.TenNguyenLieu</td>
+                        <td data-label="Đơn vị">@item.DonViTinh</td>
+                        <td class="text-end" data-label="Đơn giá">
+                            @(item.DonGia?.ToString("N0") ?? "—")
+                        </td>
+                        <td data-label="Trạng thái">
+                            @if (item.DonGia.HasValue)
+                            {
+                                <span class="status-badge status-badge-success">Có giá</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge-warning">Thiếu giá</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
