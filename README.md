@@ -12,13 +12,13 @@ Phần mềm quản lý bếp ăn phục vụ Trung tâm huấn luyện 125.
 
 ## Chức năng nền tảng đã hoàn thành
 
-- Solution MVC một project, giao diện desktop và mobile dùng chung.
+- Solution ASP.NET Core MVC gồm ứng dụng web và bộ kiểm thử tự động.
 - Kết nối SQL Server qua EF Core.
 - Migration khởi tạo database.
 - Đăng nhập, đăng xuất, khóa tài khoản khi nhập sai nhiều lần.
 - Bốn role: `QuanTri`, `QuanLyBep`, `TrucBanDonVi`, `ChiHuy`.
 - Phân quyền theo role và phạm vi đơn vị qua `DonViId`.
-- Dữ liệu nền gồm bốn đơn vị và bảy tài khoản kiểm thử.
+- Dữ liệu nền gồm bốn đơn vị và các tài khoản vận hành ban đầu.
 - Trang cấu hình nền tảng chỉ dành cho `QuanTri` và `QuanLyBep`.
 - Trang từ chối truy cập cho tài khoản không đủ quyền.
 
@@ -61,7 +61,7 @@ Mở `https://localhost:7241`.
 Ứng dụng tự chạy migration và seed dữ liệu nền khi khởi động. Database mặc
 định có tên `QLBA`, kết nối bằng Windows Authentication.
 
-## Tài khoản kiểm thử
+## Tài khoản khởi tạo
 
 Mật khẩu chung: `Qlba@2026`.
 
@@ -73,7 +73,7 @@ Mật khẩu chung: `Qlba@2026`.
 - `trucban.tb1@qlba.local`: trực ban Tiểu đoàn 1.
 - `chihuy@qlba.local`: chỉ huy.
 
-Các tài khoản trên chỉ phục vụ phát triển và demo. Phải đổi mật khẩu trước khi
+Các tài khoản trên dùng cho thiết lập ban đầu. Phải đổi mật khẩu trước khi
 triển khai thực tế.
 
 ## Cấu trúc chính
